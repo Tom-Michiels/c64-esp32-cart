@@ -60,8 +60,8 @@ const S = pres.ShapeType;
 pres.defineSlideMaster({
   title: "TITLE", background: { color: C.text2 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.0, w: 7.6, h: 1.7, fontSize: 48, bold: true, color: C.background1, align: "left", valign: "bottom", margin: 0 }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.95, w: 7.2, h: 1.3, fontSize: 20, color: C.background1, align: "left", valign: "top", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 1.45, w: 5.7, h: 2.25, fontSize: 54, bold: true, color: C.background1, align: "left", valign: "bottom", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.95, w: 5.6, h: 1.3, fontSize: 18, color: C.background1, align: "left", valign: "top", margin: 0 }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
@@ -215,10 +215,11 @@ async function build() {
   {
     const s = pres.addSlide({ masterName: "TITLE", sectionTitle: section });
     s.addText("C64 ESP32 cartridge", { placeholder: "title" });
-    s.addText("A general-purpose expansion cartridge for the Commodore 64, built around an ESP32-S3", { placeholder: "body" });
-    T(s, "How it works, what it can do, how the electronics are built, and the case around it", 0.8, 5.6, 7.2, 0.4, { fontSize: 14, color: C.background1 });
-    T(s, "Rev D · checked in simulation · untested prototype", 0.8, 6.55, 7.2, 0.3, { fontSize: 12, color: C.background1 });
-    s.addImage({ path: IMG.top, x: 9.25, y: 0.75, w: 3.516, h: 6.0, altText: "Rendering of the top side of the cartridge board" });
+    s.addText("A general-purpose expansion cartridge for the Commodore 64, built around an ESP32\u2011S3", { placeholder: "body" });
+    T(s, "How it works, what it can do, how the electronics are built, and the case around it", 0.8, 5.5, 5.6, 0.6, { fontSize: 14, color: C.background1 });
+    T(s, "Rev D · checked in simulation · untested prototype", 0.8, 6.55, 5.6, 0.3, { fontSize: 12, color: C.background1 });
+    const ph = (R - 6.9) / PHOTOS.hero.ratio;
+    photo(s, "hero", 6.9, (7.5 - ph) / 2, ph, "Rendering of the cartridge in its case: a dark transparent shell with a label field and three keys, the board's gold fingers sticking out");
     s.addNotes("This deck explains the cartridge in four parts: how it talks to the C64, what you can do with it, how the electronics work, and the case around it. Everything shown is revision D: the design after a verification round that found and fixed five defects. It has been checked in simulation, but no board has been built and no case has been printed yet.");
   }
 
