@@ -1,0 +1,38 @@
+GAL22V10
+U22
+
+PHI2B PHI2 nPHI2D nIO1 nIO2 nDMA WLEN WHEN VSET TRAP1EN TRAP2EN GND
+nDOE BAS1 WRQ LETA nCEIO nWRH nWRL WSTB VALID TRIG REQT VCC
+
+REQT.R = REQT * /VALID
+      + REQT * nDMA
+      + REQT * /BAS1
+      + REQT * WRQ
+      + /REQT * VALID * /nDMA * BAS1 * /WRQ
+
+TRIG = /nIO1 * TRAP1EN * nDMA * PHI2
+      + /nIO2 * TRAP2EN * nDMA * PHI2
+      + TRIG * /PHI2 * /nPHI2D
+      + /nIO1 * TRAP1EN * nDMA * TRIG * /nPHI2D
+      + /nIO2 * TRAP2EN * nDMA * TRIG * /nPHI2D
+
+VALID = VSET * /nDMA
+      + VALID * /nDMA * /WRQ
+      + VALID * /nDMA * /PHI2
+      + VALID * /nDMA * nPHI2D
+
+WSTB = /nDOE * PHI2 * /nPHI2D
+
+/nWRL = /nDOE * PHI2 * /nPHI2D * WLEN
+
+/nWRH = /nDOE * PHI2 * /nPHI2D * WHEN
+
+/nCEIO = /nIO1 * PHI2 * /nPHI2D
+      + /nIO2 * PHI2 * /nPHI2D
+
+LETA = PHI2 * nIO1 * nIO2
+
+DESCRIPTION
+
+U22: GAL B: trap detection, request intake, memory write strobes, I/O RAM select
+C64 ESP32 cartridge. Generated from gal.py; do not edit.

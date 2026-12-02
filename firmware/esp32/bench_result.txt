@@ -1,0 +1,30 @@
+Bench program on a real dev board: ESP32-S3 (revision v0.2), 16 MB flash, 8 MB PSRAM,
+240 MHz, nothing connected to the pins. 2026-11-28. Console on the board's own USB port.
+
+Final program (pin operations inline, strobes and status pins through the chip's fast
+pin instructions, driver running from RAM, compiled for speed):
+
+  register write 62.8 ns, register read 75.6 ns, data bus write 62.8 ns
+  fast pin write 12.5 ns, fast status read 21.1 ns, strobe (50 ns high) 79.5 ns
+  driver, not waiting for a C64: write 450 ns per byte, read 795 ns per byte (timeouts: 0)
+  longest pause of a busy loop in 2 s, interrupts on: 5.8 us
+  longest pause in 0.2 s, interrupts off: 0.06 us
+
+One C64 bus cycle is 1015 ns.
+
+How it got there (same board, same day):
+
+  1. Driver as first written: every pin operation a function call onto a GPIO register,
+     ESP-IDF's default debug optimisation.
+       pin write 83.9 ns, pin read 138.5 ns, one byte 1598 ns
+  2. Strobes and status moved to the fast pin instructions, still as function calls:
+       no better (write 1221 ns, read 2866 ns per byte): a call costs about 100 ns here,
+       more than the pin operation inside it.
+  3. Pin operations inline, compiled for speed, driver in RAM:
+       write 450 ns, read 1420 ns per byte
+  4. The short waits inline as well:
+       write 450 ns, read 795 ns per byte
+
+Not measured: the same with Wi-Fi or the SD card busy, and anything with a cartridge
+attached. The board's second USB port (UART) did not show up on the Mac at all; the
+cause was not looked into.

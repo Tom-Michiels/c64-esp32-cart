@@ -1,0 +1,4 @@
+(version 1)
+(rule "copper to board edge"
+  (condition "!A.memberOfFootprint('CN1') && !B.memberOfFootprint('CN1')")
+  (constraint edge_clearance (min 0.4mm)))

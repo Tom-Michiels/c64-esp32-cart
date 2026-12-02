@@ -1,0 +1,16 @@
+# Source: https://www.ti.com/lit/ds/symlink/sn74hct125.pdf - TI SN54HCT125/SN74HCT125 datasheet SCLS069G (November 1988, revised October 2022), section 4 diagram "D, N, J or W Package / 14-Pin SOIC or PDIP / Top View" and Table 7-1 function table (D = SOIC-14). Cross-checked against Diodes Inc. 74HCT125 DS35336 Rev. 3-2 ("Data Enable Input (active low)"). ENABLE IS ACTIVE LOW. Leading / = overbar (active low).
+pin,name,direction,note
+1,/1OE,in,"buffer 1 output enable, ACTIVE LOW: OE = L -> Y = A; OE = H -> Y = Hi-Z"
+2,1A,in,buffer 1 data input
+3,1Y,out,"buffer 1 3-state output (non-inverting, Y = A when enabled)"
+4,/2OE,in,"buffer 2 output enable, ACTIVE LOW: OE = L -> Y = A; OE = H -> Y = Hi-Z"
+5,2A,in,buffer 2 data input
+6,2Y,out,"buffer 2 3-state output (non-inverting, Y = A when enabled)"
+7,GND,power,ground
+8,3Y,out,"buffer 3 3-state output (non-inverting, Y = A when enabled)"
+9,3A,in,buffer 3 data input
+10,/3OE,in,"buffer 3 output enable, ACTIVE LOW: OE = L -> Y = A; OE = H -> Y = Hi-Z"
+11,4Y,out,"buffer 4 3-state output (non-inverting, Y = A when enabled)"
+12,4A,in,buffer 4 data input
+13,/4OE,in,"buffer 4 output enable, ACTIVE LOW: OE = L -> Y = A; OE = H -> Y = Hi-Z"
+14,VCC,power,supply

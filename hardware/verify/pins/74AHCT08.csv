@@ -1,0 +1,16 @@
+# Source: https://www.ti.com/lit/ds/symlink/sn74ahct08.pdf - TI SN54AHCT08/SN74AHCT08 datasheet SCLS237P (October 1995, revised October 2023), section 5, "Figure 5-1 ... SN74AHCT08 D, DB, DGV, N, NS, or PW Package ... (Top View)" and Table 5-1 (D = SOIC-14). Cross-checked against Diodes Inc. 74AHCT08 DS35351 Rev. 3-2. Quad 2-input AND.
+pin,name,direction,note
+1,1A,in,gate 1 input A
+2,1B,in,gate 1 input B
+3,1Y,out,"gate 1 output, 1Y = 1A AND 1B"
+4,2A,in,gate 2 input A
+5,2B,in,gate 2 input B
+6,2Y,out,"gate 2 output, 2Y = 2A AND 2B"
+7,GND,power,ground
+8,3Y,out,"gate 3 output, 3Y = 3A AND 3B"
+9,3A,in,gate 3 input A
+10,3B,in,gate 3 input B
+11,4Y,out,"gate 4 output, 4Y = 4A AND 4B"
+12,4A,in,gate 4 input A
+13,4B,in,gate 4 input B
+14,VCC,power,supply

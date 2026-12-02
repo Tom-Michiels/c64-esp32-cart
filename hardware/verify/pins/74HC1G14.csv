@@ -1,0 +1,7 @@
+# Source: https://www.onsemi.com/pdf/datasheet/mc74hc1g14-d.pdf - onsemi MC74HC1G14 "Single Inverter with Schmitt-Trigger Input", Rev. 20, January 2026, page 1 "Figure 1. Pinout" and "PIN ASSIGNMENT" (SC-74A / SOT-23-5, DBV suffix)
+pin,name,direction,note
+1,NC,nc,not connected
+2,A,input,Schmitt-trigger input
+3,GND,power,ground
+4,Y,output,inverted output
+5,VCC,power,supply

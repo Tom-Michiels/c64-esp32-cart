@@ -1,0 +1,22 @@
+# Source: https://www.ti.com/lit/ds/symlink/sn74hct574.pdf - TI SN54HCT574/SN74HCT574 datasheet SCLS177H (March 1984, revised August 2024), section 3 pin DIAGRAM "DB, DGS, DW, N, NS, or PW package / 20-Pin SSOP, SOIC, PDIP, SO, TSSOP / Top View" (DW = SOIC-20). WARNING: "Table 3-1. Pin Functions" in this revision is wrong (it lists a 244-type pinout 1OE/1A1/2Y4...); the pinout here is from the diagram, cross-checked against TI CD74HCT574 (SCHS183E) and SN74HC574 (SCLS148H) diagrams. Leading / = overbar (active low).
+pin,name,direction,note
+1,/OE,in,"output enable, active low: L = outputs enabled, H = outputs Hi-Z"
+2,1D,in,data input 1 (CD74HCT574 datasheet name: D0)
+3,2D,in,data input 2 (CD74HCT574 datasheet name: D1)
+4,3D,in,data input 3 (CD74HCT574 datasheet name: D2)
+5,4D,in,data input 4 (CD74HCT574 datasheet name: D3)
+6,5D,in,data input 5 (CD74HCT574 datasheet name: D4)
+7,6D,in,data input 6 (CD74HCT574 datasheet name: D5)
+8,7D,in,data input 7 (CD74HCT574 datasheet name: D6)
+9,8D,in,data input 8 (CD74HCT574 datasheet name: D7)
+10,GND,power,ground
+11,CLK,in,"clock input, positive-edge triggered (CD74HCT574 datasheet name: CP)"
+12,8Q,out,3-state output 8 (CD74HCT574 datasheet name: Q7)
+13,7Q,out,3-state output 7 (CD74HCT574 datasheet name: Q6)
+14,6Q,out,3-state output 6 (CD74HCT574 datasheet name: Q5)
+15,5Q,out,3-state output 5 (CD74HCT574 datasheet name: Q4)
+16,4Q,out,3-state output 4 (CD74HCT574 datasheet name: Q3)
+17,3Q,out,3-state output 3 (CD74HCT574 datasheet name: Q2)
+18,2Q,out,3-state output 2 (CD74HCT574 datasheet name: Q1)
+19,1Q,out,3-state output 1 (CD74HCT574 datasheet name: Q0)
+20,VCC,power,supply

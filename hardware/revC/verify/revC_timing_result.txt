@@ -1,0 +1,34 @@
+RESULT seed 1 corner 1: ram_writes 332 bad 0, stray RAM writes certain 0 possible 0, read-back bad 0, ROM RAM bad 64, I/O RAM bad 8 (C64-written 4), trap captures bad 0, CPU writes lost 0, timeouts 0
+RESULT seed 1: TIMEOUT of the bench
+RESULT seed 11: TIMEOUT of the bench
+RESULT seed 12 corner 2: ram_writes 332 bad 0, stray RAM writes certain 0 possible 0, read-back bad 0, ROM RAM bad 62, I/O RAM bad 5 (C64-written 5), trap captures bad 0, CPU writes lost 0, timeouts 0
+RESULT seed 13: TIMEOUT of the bench
+RESULT seed 14 corner 2: ram_writes 332 bad 0, stray RAM writes certain 0 possible 0, read-back bad 0, ROM RAM bad 63, I/O RAM bad 9 (C64-written 4), trap captures bad 0, CPU writes lost 0, timeouts 0
+RESULT seed 15 corner 2: ram_writes 332 bad 100, stray RAM writes certain 0 possible 0, read-back bad 27, ROM RAM bad 64, I/O RAM bad 64 (C64-written 64), trap captures bad 0, CPU writes lost 0, timeouts 0
+RESULT seed 16 corner 2: ram_writes 332 bad 0, stray RAM writes certain 0 possible 0, read-back bad 0, ROM RAM bad 0, I/O RAM bad 7 (C64-written 2), trap captures bad 0, CPU writes lost 0, timeouts 0
+--- violations by kind
+78807 VIOLATION tb.dut.U4.f2 recovery: clear/preset released N ns before the clock
+1076 VIOLATION tb.dut.U19.m: address changed during a write (stray write)
+ 852 VIOLATION tb.dut.U19.m: write enable or chip select undefined
+ 763 VIOLATION tb.dut.U17.m: address changed during a write (stray write)
+ 416 VIOLATION tb.dut.U17.m: write enable or chip select undefined
+ 329 VIOLATION tb.dut.U10 hold: data changed N ns after the clock
+ 104 VIOLATION tb.dut.U19.m: write with undefined address or data
+  96 VIOLATION tb.dut.U18.m: write enable or chip select undefined
+  92 VIOLATION tb.dut.U1 set-up: data changed N ns before the clock
+  76 VIOLATION tb.dut.U3 set-up: data changed N ns before the clock
+  43 VIOLATION tb.dut.U17.m: write with undefined address or data
+  10 VIOLATION c64ram: write with ...
+   3 VIOLATION tb.dut.U2 set-up: data changed N ns before the clock
+   3 VIOLATION tb.dut.U13 set-up: data changed N ns before the clock
+   3 VIOLATION tb.dut.U12 set-up or recovery
+   2 VIOLATION read-back: xxc005, expected 00000030
+   1 VIOLATION trap capture: address bits xxxxxxxx data 86, expected register 2 data 0000001d
+   1 VIOLATION trap capture: address bits xxxxxxxx data 63, expected register 1 data 00000012
+   1 VIOLATION trap capture: address bits xxxxxxxx data 23, expected register 0 data 00000007
+   1 VIOLATION read-back: xxc019, expected 000000c4
+   1 VIOLATION read-back: xxc00f, expected 0000007a
+   1 VIOLATION read-back: e0c023, expected 0000000e
+   1 VIOLATION read-back: 7cc00a, expected 00000055
+total violations: 82682
+done

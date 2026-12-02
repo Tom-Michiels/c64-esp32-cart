@@ -1,0 +1,29 @@
+
+
+                                GAL22V10
+
+                          -------\___/-------
+                    PHI2B |  1           24 | VCC
+                          |                 |
+                     PHI2 |  2           23 | REQT
+                          |                 |
+                   nPHI2D |  3           22 | TRIG
+                          |                 |
+                     nIO1 |  4           21 | VALID
+                          |                 |
+                     nIO2 |  5           20 | WSTB
+                          |                 |
+                     nDMA |  6           19 | nWRL
+                          |                 |
+                     WLEN |  7           18 | nWRH
+                          |                 |
+                     WHEN |  8           17 | nCEIO
+                          |                 |
+                     VSET |  9           16 | LETA
+                          |                 |
+                  TRAP1EN | 10           15 | WRQ
+                          |                 |
+                  TRAP2EN | 11           14 | BAS1
+                          |                 |
+                      GND | 12           13 | nDOE
+                          -------------------

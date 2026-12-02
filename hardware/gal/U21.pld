@@ -1,0 +1,49 @@
+GAL22V10
+U21
+
+nPHI2A PHI2 BA TRIG REL FREQ nRESET ARM RDMODE WSTB REQT GND
+NC LED RW nDOE nAEN WRQ ACKT BAS2 BAS1 PEND nDMA VCC
+
+/nDMA.R = PEND * /TRIG * ARM
+      + FREQ * /nRESET
+      + FREQ * /BA * /BAS1 * /BAS2 * RW
+      + /nDMA * REQT * ACKT
+      + /nDMA * /REQT * /ACKT
+      + /nDMA * /REL
+nDMA.E = /nDMA
+
+PEND.R = TRIG * nDMA * ARM
+
+BAS1.R = BA
+
+BAS2.R = BAS1
+
+ACKT.R = REQT * /RDMODE
+      + REQT * REL
+      + REQT * BAS1 * BA
+      + ACKT * RDMODE * /REL * /BAS1
+      + ACKT * RDMODE * /REL * /BA
+
+WRQ = REQT * /ACKT
+      + /REQT * ACKT
+
+/nAEN = /nDMA * BAS1 * PHI2
+      + /nDMA * BAS1 * WSTB
+
+/nDOE = REQT * /ACKT * /RDMODE * /REL * PHI2
+      + /REQT * ACKT * /RDMODE * /REL * PHI2
+      + /nDMA * WSTB
+
+/RW.T = REQT * /ACKT * /RDMODE * /REL * PHI2
+      + /REQT * ACKT * /RDMODE * /REL * PHI2
+      + /nDMA * WSTB
+RW.E = /nDMA
+
+LED = PHI2 * TRIG
+      + REQT * /ACKT * RDMODE * /REL * PHI2
+      + /REQT * ACKT * RDMODE * /REL * PHI2
+
+DESCRIPTION
+
+U21: GAL A: bus grant, address and data enables, R/W, capture latch enable
+C64 ESP32 cartridge. Generated from gal.py; do not edit.

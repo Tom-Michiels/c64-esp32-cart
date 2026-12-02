@@ -1,0 +1,36 @@
+Qty,Side,References,Value,Package,Buy
+1,top,A1,ESP32-S3-DevKitC-1,"2 x 1x22 pin socket, 2.54 mm","ESP32-S3-DevKitC-1-N16R8 clone with pin rows 25.4 mm apart (ARCELI, two USB-C sockets) plus two 1x22 female sockets (Samtec SSW-122-01-T-S)"
+3,top,C3 C7 C18,100n,0603,"100 nF 16 V or more, X7R"
+1,top,C11,10u,0603,"10 uF 10 V or more, X5R"
+1,top,CN1,C64 expansion port,PCB edge,no part: gold fingers on the board
+1,top,D2,LED,0805,any colour
+1,top,J4,SD module,"1x6 pin header, 2.54 mm",optional: header for a microSD breakout
+1,top,J5,Debug,"1x8 pin header, 2.54 mm",optional: logic analyser header
+1,top,JP1,SD power,solder jumper,no part: bridge with solder if the SD header is used
+1,top,Q1,BSS138,SOT-23,"BSS138 (onsemi BSS138L or equivalent N-channel, on at 2.75 V gate)"
+11,top,R1 R2 R3 R4 R5 R6 R7 R8 R14 R15 R16,220R,0603,220 ohm 1% or 5%
+1,top,R10,1k,0603,1 kohm
+1,top,R12,10k,0603,10 kohm
+3,top,RN1 RN2 RN3,10k x8,"SIP-9, 2.54 mm","bussed resistor network, 8 x 10 kohm, pin 1 common (Bourns 4609X-101-103LF)"
+3,top,SW1 SW2 SW3,Push button,"6 x 6 mm SMD tactile switch, gull-wing","C&K PTS645SK43SMTR92 LFS, or another PTS645S...SMTR92 (6 x 6 mm, gull-wing)"
+2,top,U3 U13,74AHCT574,SOIC-20 wide (7.5 mm),"SN74AHCT574DWR (TI) or 74AHCT574D (Nexperia). Must be AHCT, not HCT"
+1,top,U9,74LVC244A,SOIC-20 wide (7.5 mm),"74LVC244AD (Nexperia), SN74LVC244ADW (TI)"
+1,top,U10,74LVC573A,SOIC-20 wide (7.5 mm),"74LVC573AD (Nexperia), SN74LVC573ADW (TI)"
+1,top,U12,74AHCT273,SOIC-20 wide (7.5 mm),"SN74AHCT273DWR (TI) or 74AHCT273D (Nexperia). Must be AHCT, not HCT"
+1,top,U14,74HCT126,SOIC-14 (3.9 mm),"74HCT126D (Nexperia), SN74HCT126D (TI)"
+2,top,U21 U22,ATF22V10C,"DIP-24, 7.62 mm wide, in a socket","U22: ATF22V10C-10PU (10 ns). U21: ATF22V10CQZ-20PU (low power; keeps the cartridge well inside the C64's 450 mA) or also -10PU. Plus two 24-pin sockets, 7.62 mm wide (Mill-Max 110-44-324-41-001000). To be programmed with gal/U21.jed and gal/U22.jed"
+1,top,U23,74AHCT14,SOIC-14 (3.9 mm),74AHCT14D (Nexperia) or SN74AHCT14D (TI)
+14,bottom,C1 C2 C4 C5 C6 C8 C9 C10 C15 C16 C17 C21 C22 C23,100n,0603,"100 nF 16 V or more, X7R"
+2,bottom,C12 C13,10u,0603,"10 uF 10 V or more, X5R"
+1,bottom,C14,1u,0603,"1 uF 10 V or more, X5R/X7R"
+1,bottom,C24,100p,0603,"100 pF NP0/C0G, 5% or better"
+1,bottom,D1,SS14,SMA (DO-214AC),SS14 Schottky 1 A 40 V. Leave it out to run the dev board from USB only
+1,bottom,D3,1N4148W,SOD-123,"1N4148W, or any small signal diode in SOD-123. The marked end (cathode) goes to +5V"
+1,bottom,R11,100k,0603,100 kohm
+6,bottom,R13 R22 R23 R24 R25 R26,10k,0603,10 kohm
+5,bottom,R17 R18 R19 R20 R21,1k,0603,1 kohm
+2,bottom,U1 U2,74AHCT574,SOIC-20 wide (7.5 mm),"SN74AHCT574DWR (TI) or 74AHCT574D (Nexperia). Must be AHCT, not HCT"
+2,bottom,U11 U20,74LVC573A,SOIC-20 wide (7.5 mm),"74LVC573AD (Nexperia), SN74LVC573ADW (TI)"
+2,bottom,U17 U18,AS6C4008-55,"SOP-32, 11.3 mm body (sold as ""450 mil""), 14.1 mm over the leads","AS6C4008-55SIN (Alliance) or CY62148ELL-55SXI (Infineon; same package, power, control and data pins, checked against its datasheet): 5 V 512K x 8 static RAM, 55 ns"
+1,bottom,U19,AS6C62256-55,"SOP-28, 8.4 mm body (330 mil)","AS6C62256-55SIN or -55SCN (Alliance): 5 V 32K x 8 static RAM, 55 ns"
+1,bottom,U24,74HC1G14,SOT-23-5 (SOT-753),"74HC1G14GV (Nexperia) or MC74HC1G14DBVT1G (onsemi). Must be HC, not AHC, AHCT or LVC: its switching thresholds set the delay"

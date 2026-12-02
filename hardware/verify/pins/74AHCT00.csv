@@ -1,0 +1,16 @@
+# Source: https://www.ti.com/lit/ds/symlink/sn74ahct00.pdf - TI SN54AHCT00/SN74AHCT00 datasheet SCLS229L (October 1995, revised May 2023), section 5, "Figure 5-1 ... SN74AHCT00 D, DB, DGV, N, NS, or PW Package ... (Top View)" and Table 5-1 name/pin columns (D = SOIC-14). NOTE: in Table 5-1 of this revision the TYPE/DESCRIPTION cells for 3A,3B,3Y,4A,4B,4Y are shuffled (e.g. 3A marked "O"); pin numbers agree with the diagram and with Diodes Inc. 74AHCT00 DS35348 Rev. 3-2. Quad 2-input NAND.
+pin,name,direction,note
+1,1A,in,gate 1 input A
+2,1B,in,gate 1 input B
+3,1Y,out,"gate 1 output, 1Y = NOT(1A AND 1B)"
+4,2A,in,gate 2 input A
+5,2B,in,gate 2 input B
+6,2Y,out,"gate 2 output, 2Y = NOT(2A AND 2B)"
+7,GND,power,ground
+8,3Y,out,"gate 3 output, 3Y = NOT(3A AND 3B)"
+9,3A,in,gate 3 input A
+10,3B,in,gate 3 input B
+11,4Y,out,"gate 4 output, 4Y = NOT(4A AND 4B)"
+12,4A,in,gate 4 input A
+13,4B,in,gate 4 input B
+14,VCC,power,supply

@@ -1,0 +1,22 @@
+# Source: https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf - TI SN54LVC574A/SN74LVC574A datasheet SCAS301R (January 1993, revised March 2005), page 1 diagram "SN74LVC574A . . . DB, DGV, DW, N, NS, OR PW PACKAGE (TOP VIEW)" (DW = SOIC-20). Cross-checked against Diodes Inc. 74LVC574A DS35898 Rev. 1-2. Leading / = overbar (active low).
+pin,name,direction,note
+1,/OE,in,"output enable, active low: L = outputs enabled, H = outputs Hi-Z"
+2,1D,in,data input 1 (Diodes Inc. datasheet name: D1)
+3,2D,in,data input 2 (Diodes Inc. datasheet name: D2)
+4,3D,in,data input 3 (Diodes Inc. datasheet name: D3)
+5,4D,in,data input 4 (Diodes Inc. datasheet name: D4)
+6,5D,in,data input 5 (Diodes Inc. datasheet name: D5)
+7,6D,in,data input 6 (Diodes Inc. datasheet name: D6)
+8,7D,in,data input 7 (Diodes Inc. datasheet name: D7)
+9,8D,in,data input 8 (Diodes Inc. datasheet name: D8)
+10,GND,power,ground
+11,CLK,in,"clock input, positive-edge triggered"
+12,8Q,out,3-state output 8 (Diodes Inc. datasheet name: Q8)
+13,7Q,out,3-state output 7 (Diodes Inc. datasheet name: Q7)
+14,6Q,out,3-state output 6 (Diodes Inc. datasheet name: Q6)
+15,5Q,out,3-state output 5 (Diodes Inc. datasheet name: Q5)
+16,4Q,out,3-state output 4 (Diodes Inc. datasheet name: Q4)
+17,3Q,out,3-state output 3 (Diodes Inc. datasheet name: Q3)
+18,2Q,out,3-state output 2 (Diodes Inc. datasheet name: Q2)
+19,1Q,out,3-state output 1 (Diodes Inc. datasheet name: Q1)
+20,VCC,power,supply

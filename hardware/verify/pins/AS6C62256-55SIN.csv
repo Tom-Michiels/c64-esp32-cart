@@ -1,0 +1,30 @@
+# Source: https://www.alliancememory.com/wp-content/uploads/AS6C62256-23-March-2016-rev1.2.pdf - Alliance Memory AS6C62256 "32K X 8 BIT LOW POWER CMOS SRAM" datasheet, Rev 1.2, March 23 2016, page 2 "PIN CONFIGURATION", figure "PDIP/SOP" (28-pin 330 mil SOP, top view). Names as printed (# = active low).
+pin,name,direction,note
+1,A14,in,address input
+2,A12,in,address input
+3,A7,in,address input
+4,A6,in,address input
+5,A5,in,address input
+6,A4,in,address input
+7,A3,in,address input
+8,A2,in,address input
+9,A1,in,address input
+10,A0,in,address input
+11,DQ0,io,data input/output
+12,DQ1,io,data input/output
+13,DQ2,io,data input/output
+14,Vss,power,ground
+15,DQ3,io,data input/output
+16,DQ4,io,data input/output
+17,DQ5,io,data input/output
+18,DQ6,io,data input/output
+19,DQ7,io,data input/output
+20,CE#,in,"chip enable input, active low"
+21,A10,in,address input
+22,OE#,in,"output enable input, active low"
+23,A11,in,address input
+24,A9,in,address input
+25,A8,in,address input
+26,A13,in,address input
+27,WE#,in,"write enable input, active low"
+28,Vcc,power,power supply

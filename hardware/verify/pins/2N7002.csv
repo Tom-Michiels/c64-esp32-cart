@@ -1,0 +1,5 @@
+# Source: onsemi 2N7002L datasheet 2N7002L/D Rev. 11 (June 2024) SOT-23 CASE 318 STYLE 21 (PIN 1 GATE / 2 SOURCE / 3 DRAIN) - https://www.onsemi.com/pdf/datasheet/2n7002l-d.pdf ; same numbering in onsemi NDS7002A/D Rev. 11 - https://www.onsemi.com/pdf/datasheet/nds7002a-d.pdf
+pin,name,direction,note
+1,G,input,gate; VGS max +/-20 V continuous; VGS(th) 1.0 V min to 2.5 V max at 250 uA
+2,S,passive,source (body diode anode)
+3,D,passive,drain; the single lead on its side of the SOT-23 package; VDSS 60 V

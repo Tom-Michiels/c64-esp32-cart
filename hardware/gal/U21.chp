@@ -1,0 +1,29 @@
+
+
+                                GAL22V10
+
+                          -------\___/-------
+                   nPHI2A |  1           24 | VCC
+                          |                 |
+                     PHI2 |  2           23 | nDMA
+                          |                 |
+                       BA |  3           22 | PEND
+                          |                 |
+                     TRIG |  4           21 | BAS1
+                          |                 |
+                      REL |  5           20 | BAS2
+                          |                 |
+                     FREQ |  6           19 | ACKT
+                          |                 |
+                   nRESET |  7           18 | WRQ
+                          |                 |
+                      ARM |  8           17 | nAEN
+                          |                 |
+                   RDMODE |  9           16 | nDOE
+                          |                 |
+                     WSTB | 10           15 | RW
+                          |                 |
+                     REQT | 11           14 | LED
+                          |                 |
+                      GND | 12           13 | NC
+                          -------------------

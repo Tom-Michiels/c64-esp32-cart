@@ -1,0 +1,30 @@
+Qty,References,Value,Package,Buy
+1,A1,ESP32-S3-DevKitC-1,"2 x 1x22 pin socket, 2.54 mm",ESP32-S3-DevKitC-1-N16R8 (or pin-compatible 44-pin clone) plus two 1x22 female sockets
+19,C1 C2 C3 C4 C5 C6 C7 C8 C9 C10 C15 C16 C17 C18 C19 C20 C21 C22 C23,100n,0805,"100 nF 16 V or more, X7R"
+3,C11 C12 C13,10u,1206,"10 uF 10 V or more, X5R/X7R"
+1,C14,1u,0805,"1 uF 10 V or more, X5R/X7R"
+1,CN1,C64 expansion port,PCB edge,no part: gold fingers on the board
+1,D1,SS14,SMA (DO-214AC),SS14 Schottky 1 A 40 V
+1,D2,LED,0805,any colour
+1,J4,SD module,"1x6 pin header, 2.54 mm",optional: header for a microSD breakout
+1,J5,Debug,"1x8 pin header, 2.54 mm",optional: logic analyser header
+1,JP1,SD power,solder jumper,no part: bridge with solder if the SD header is used
+8,R1 R2 R3 R4 R5 R6 R7 R8,220R,0805,220 ohm 1% or 5%
+2,R9 R12,4k7,0805,4.7 kohm
+1,R10,1k,0805,1 kohm
+1,R11,100k,0805,100 kohm
+2,RN1 RN2,10k x8,"SIP-9, 2.54 mm","bussed resistor network, 8 x 10 kohm, pin 1 common"
+1,RN3,10k x5,"SIP-6, 2.54 mm","bussed resistor network, 5 x 10 kohm, pin 1 common"
+4,U1 U2 U3 U13,74HCT574,SOIC-20 wide (7.5 mm),"74HCT574D (Nexperia), SN74HCT574DW (TI)"
+2,U4 U5,74AHCT74,SOIC-14 (3.9 mm),"74AHCT74D (Nexperia), SN74AHCT74D (TI)"
+2,U6 U7,74AHCT00,SOIC-14 (3.9 mm),"74AHCT00D (Nexperia), SN74AHCT00D (TI)"
+1,U8,74HCT125,SOIC-14 (3.9 mm),"74HCT125D (Nexperia), SN74HCT125D (TI)"
+1,U9,74LVC244A,SOIC-20 wide (7.5 mm),"74LVC244AD (Nexperia), SN74LVC244ADW (TI)"
+1,U10,74LVC574A,SOIC-20 wide (7.5 mm),"74LVC574AD (Nexperia), SN74LVC574ADW (TI)"
+1,U11,74LVC573A,SOIC-20 wide (7.5 mm),"74LVC573AD (Nexperia), SN74LVC573ADW (TI)"
+1,U12,74HCT273,SOIC-20 wide (7.5 mm),"74HCT273D (Nexperia), SN74HCT273DW (TI)"
+1,U14,74HCT126,SOIC-14 (3.9 mm),"74HCT126D (Nexperia), SN74HCT126D (TI)"
+1,U15,74AHCT08,SOIC-14 (3.9 mm),"74AHCT08D (Nexperia), SN74AHCT08D (TI)"
+1,U16,74HCT32,SOIC-14 (3.9 mm),"74HCT32D (Nexperia), SN74HCT32D (TI)"
+2,U17 U18,AS6C4008-55,"SOP-32, 11.3 mm body (525 mil)","AS6C4008-55SIN (Alliance): 5 V 512K x 8 static RAM, 55 ns"
+1,U19,AS6C62256-55,"SOP-28, 8.4 mm body (330 mil)","AS6C62256-55SIN (Alliance): 5 V 32K x 8 static RAM, 55 ns"

@@ -1,0 +1,22 @@
+# Source: https://www.ti.com/lit/ds/symlink/sn74hct273.pdf - TI SN74HCT273 datasheet SCLS068H (November 1988, revised February 2025), "Table 4-1. Pin Functions" (DW = SOIC-20). WARNING: the "DB, DW, N, NS, or PW package (Top View)" DIAGRAM in this revision labels pin 8 = 4Q and pin 9 = 4D, contradicting its own table (8 = 4D, 9 = 4Q) and its FK diagram; the table is confirmed by TI CD74HCT273 SCHS174D (diagram + table) and TI SN74HC273 SCLS136F (table). Leading / = overbar (active low).
+pin,name,direction,note
+1,/CLR,in,"clear for all flip-flops, active low"
+2,1Q,out,output 1
+3,1D,in,data input 1
+4,2D,in,data input 2
+5,2Q,out,output 2
+6,3Q,out,output 3
+7,3D,in,data input 3
+8,4D,in,data input 4 (see header: TI DW diagram shows pins 8/9 swapped; table is authoritative)
+9,4Q,out,output 4 (see header: TI DW diagram shows pins 8/9 swapped; table is authoritative)
+10,GND,power,ground
+11,CLK,in,"clock for all flip-flops, rising-edge triggered"
+12,5Q,out,output 5
+13,5D,in,data input 5
+14,6D,in,data input 6
+15,6Q,out,output 6
+16,7Q,out,output 7
+17,7D,in,data input 7
+18,8D,in,data input 8
+19,8Q,out,output 8
+20,VCC,power,supply

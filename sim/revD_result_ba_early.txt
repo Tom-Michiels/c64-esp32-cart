@@ -1,0 +1,57 @@
+boot         C64 boots to BASIC with the idle cartridge, 8 power-up states
+    ok
+reset_load   ESP32 loads C64 RAM and the ROM memory while holding reset
+    ok
+modes        every store instruction to $DExx/$DFxx with traps on
+    firmware saw 15 traps, 15 of them writes; CPU writes lost: 0
+    ok
+pair         register writes four cycles apart are all seen
+    ok
+throughput   block write and read speed: ESP32 pin timing as measured, and three flat costs
+    pin timing as measured:   write 1.07 cycles/byte, read 2.17 cycles/byte
+     25 ns per pin operation: write 1.06 cycles/byte, read 1.09 cycles/byte
+     50 ns per pin operation: write 1.07 cycles/byte, read 2.17 cycles/byte
+    100 ns per pin operation: write 2.15 cycles/byte, read 2.17 cycles/byte
+    ok
+badline      taking the bus on bad lines under a running program
+    punctual ESP32: 150 grabs, program made 85 passes, no corruption seen; CPU writes lost 0, floating-bus cycles 147
+    ok
+badline_late the same with an ESP32 that is sometimes late
+    ESP32 with 5-60 us stalls: 150 grabs, program made 103 passes, no corruption seen; CPU writes lost 0, floating-bus cycles 144
+    ok
+modes_stalls store instructions, ESP32 interrupted at random
+    firmware saw 15 traps, 15 of them writes; CPU writes lost: 0
+    ok
+pair_stalls  register writes four cycles apart, ESP32 interrupted at random
+    ok
+load_stalls  loading in reset, ESP32 interrupted at random
+    ok
+ioread       reads from the I/O area while the video chip stops the CPU
+    BA changes after the clock edge : 36000 reads through bad lines; wrong from the video chip 0, wrong from the I/O RAM 0
+    BA changes before the clock edge: 36000 reads through bad lines; wrong from the video chip 0, wrong from the I/O RAM 0
+    ok
+driver       driver rules: restart while holding the bus, refused transfers
+    refused 3 transfers; C64 halted 104 cycles in all, none after the last release: yes
+    ok
+bootmenu     proof: boot program from the ROM memory, cartridge off, load and run a BASIC program
+    boot image 65 bytes, program 34 bytes; C64 halted for 110 cycles in all
+    ok
+crt          proof: bank-switched cartridge image, register emulated by the ESP32
+    4 banks of 8 KB loaded in reset; 7 register writes and 1 read served while running
+    ok
+reu          proof: memory-expansion registers with a stash and a fetch
+    2 transfers of 768 bytes; 16 other register accesses trapped and passed; C64 halted 2572 cycles
+    ok
+modem        proof: serial-chip registers, sending by polling, receiving by interrupt
+    sent "HELLO", received "WORLD"; 21 register accesses trapped, 5 bytes placed on bad lines
+    ok
+readout      proof: screenshot and poke on bad lines under a running program
+    11 grabs; screen line 1 as read: "    **** COMMODORE 64 BASIC V2 ****   "; program made 11 passes; C64 halted 4482 of 2610000 cycles
+    ok
+doom         proof: the Doom link, one picture burst per C64 frame
+    25.0 pictures per second, 9351 bytes per picture burst at most, 261300 bytes in all
+    colour memory complete 42 raster lines after the switch at worst (border lasts 111)
+    C64 processor halted 29 % of the time
+    sound samples: 7951 played in that second (7819 due), longest pause 0.19 ms, 26 pauses over 0.17 ms
+    ok
+18 test(s), 0 failed, cartridge rev D

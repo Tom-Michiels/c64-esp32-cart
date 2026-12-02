@@ -1,0 +1,29 @@
+
+
+ Pin # | Name     | Pin Type
+-----------------------------
+   1   | nPHI2A   | Clock/Input
+   2   | PHI2     | Input
+   3   | BA       | Input
+   4   | TRIG     | Input
+   5   | REL      | Input
+   6   | FREQ     | Input
+   7   | nRESET   | Input
+   8   | ARM      | Input
+   9   | RDMODE   | Input
+  10   | WSTB     | Input
+  11   | REQT     | Input
+  12   | GND      | GND
+  13   | NC       | Input
+  14   | LED      | Output
+  15   | RW       | Output
+  16   | nDOE     | Output
+  17   | nAEN     | Output
+  18   | WRQ      | Output
+  19   | ACKT     | Output
+  20   | BAS2     | Output
+  21   | BAS1     | Output
+  22   | PEND     | Output
+  23   | nDMA     | Output
+  24   | VCC      | VCC
+

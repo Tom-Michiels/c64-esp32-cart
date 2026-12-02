@@ -1,0 +1,16 @@
+# Source: https://www.ti.com/lit/ds/symlink/sn74ahct74.pdf - TI SN54AHCT74/SN74AHCT74 datasheet SCLS263R (December 1995, revised October 2023), section 5 diagram "SN74AHCT74 . . . D, DB, DGV, N, NS, OR PW PACKAGE (TOP VIEW)" and Table 5-1 name/pin columns (D = SOIC-14). NOTE: the TYPE and DESCRIPTION columns of Table 5-1 in this revision are wrong (copied from a gate: "1A Input", "1Y Output"...); directions here follow the function table and TI CD74HCT74 SCHS409 pin table, which has the identical pinout. Leading / = overbar (active low / inverted).
+pin,name,direction,note
+1,/1CLR,in,"flip-flop 1 clear, active low (asynchronous)"
+2,1D,in,flip-flop 1 data input
+3,1CLK,in,"flip-flop 1 clock, positive-edge triggered"
+4,/1PRE,in,"flip-flop 1 preset, active low (asynchronous)"
+5,1Q,out,flip-flop 1 output
+6,/1Q,out,flip-flop 1 inverted output
+7,GND,power,ground
+8,/2Q,out,flip-flop 2 inverted output
+9,2Q,out,flip-flop 2 output
+10,/2PRE,in,"flip-flop 2 preset, active low (asynchronous)"
+11,2CLK,in,"flip-flop 2 clock, positive-edge triggered"
+12,2D,in,flip-flop 2 data input
+13,/2CLR,in,"flip-flop 2 clear, active low (asynchronous)"
+14,VCC,power,supply

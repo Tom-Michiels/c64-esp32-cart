@@ -1,0 +1,5 @@
+ioread       reads from the I/O area while the video chip stops the CPU
+    BA changes after the clock edge : 36000 reads through bad lines; wrong from the video chip 43, wrong from the I/O RAM 6
+    FAIL: reads from the I/O area returned the RAM underneath
+    BA changes before the clock edge: 36000 reads through bad lines; wrong from the video chip 0, wrong from the I/O RAM 0
+1 test(s), 1 failed, cartridge rev D

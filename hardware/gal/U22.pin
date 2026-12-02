@@ -1,0 +1,29 @@
+
+
+ Pin # | Name     | Pin Type
+-----------------------------
+   1   | PHI2B    | Clock/Input
+   2   | PHI2     | Input
+   3   | nPHI2D   | Input
+   4   | nIO1     | Input
+   5   | nIO2     | Input
+   6   | nDMA     | Input
+   7   | WLEN     | Input
+   8   | WHEN     | Input
+   9   | VSET     | Input
+  10   | TRAP1EN  | Input
+  11   | TRAP2EN  | Input
+  12   | GND      | GND
+  13   | nDOE     | Input
+  14   | BAS1     | Input
+  15   | WRQ      | Input
+  16   | LETA     | Output
+  17   | nCEIO    | Output
+  18   | nWRH     | Output
+  19   | nWRL     | Output
+  20   | WSTB     | Output
+  21   | VALID    | Output
+  22   | TRIG     | Output
+  23   | REQT     | Output
+  24   | VCC      | VCC
+

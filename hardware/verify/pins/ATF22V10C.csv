@@ -1,0 +1,26 @@
+# Source: Atmel ATF22V10C(Q) datasheet 0735U-PLD-7/10 Figure 2-2 DIP/SOIC and section 11 Functional Logic Diagram - https://ww1.microchip.com/downloads/en/DeviceDoc/doc0735.pdf (product-term counts cross-checked with doc0778.pdf Figure 10-1)
+pin,name,direction,note
+1,CLK/IN,input,common register clock and logic array input; pin keeper
+2,IN,input,logic input; pin keeper
+3,IN,input,logic input; pin keeper
+4,IN/PD,input,logic input; becomes power-down pin only if the power-down fuse is set (WinCUPL G22V10CP); pin keeper
+5,IN,input,logic input; pin keeper
+6,IN,input,logic input; pin keeper
+7,IN,input,logic input; pin keeper
+8,IN,input,logic input; pin keeper
+9,IN,input,logic input; pin keeper
+10,IN,input,logic input; pin keeper
+11,IN,input,logic input; pin keeper
+12,GND,power,ground
+13,IN,input,logic input; pin keeper
+14,I/O,bidirectional,macrocell with 8 product terms plus own OE term; pin keeper
+15,I/O,bidirectional,macrocell with 10 product terms plus own OE term; pin keeper
+16,I/O,bidirectional,macrocell with 12 product terms plus own OE term; pin keeper
+17,I/O,bidirectional,macrocell with 14 product terms plus own OE term; pin keeper
+18,I/O,bidirectional,macrocell with 16 product terms plus own OE term; pin keeper
+19,I/O,bidirectional,macrocell with 16 product terms plus own OE term; pin keeper
+20,I/O,bidirectional,macrocell with 14 product terms plus own OE term; pin keeper
+21,I/O,bidirectional,macrocell with 12 product terms plus own OE term; pin keeper
+22,I/O,bidirectional,macrocell with 10 product terms plus own OE term; pin keeper
+23,I/O,bidirectional,macrocell with 8 product terms plus own OE term; pin keeper
+24,VCC,power,+5 V supply (5 V +/-10 % industrial; +/-5 % commercial)

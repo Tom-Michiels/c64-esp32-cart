@@ -1,0 +1,31 @@
+# built or downloaded: see the README in each folder for how to get them back
+build/
+__pycache__/
+*.pyc
+.DS_Store
+.savegame/
+~$*
+*.kicad_prl
+fp-info-cache
+*-backups/
+*.lck
+
+# the case: scene files and the board model are exported by build.sh and render.sh
+case/board.step
+
+# the board: router scratch files; the Gerbers are kept as the zip in order/ and hardware/out/
+hardware/out/gerbers/
+hardware/out/cart.dsn
+hardware/out/cart.ses
+hardware/out/freerouting.log
+hardware/out/drc*.json
+hardware/logs/
+hardware/tools/*.jar
+
+# other people's work, fetched separately
+doom/wads/
+doom/host/doomgeneric-src/
+sim/third_party/chips/
+
+# a copy of the dev board's factory flash
+firmware/esp32/factory_backup/

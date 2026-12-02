@@ -1,0 +1,31 @@
+boot         C64 boots to BASIC with the idle cartridge, 8 power-up states
+    FAIL: 2 memory writes with unknown signals
+    FAIL: 2 memory writes with unknown signals
+    note: /DMA was low for 4 cycle(s) right at power-up (C64 still in reset)
+reset_load   ESP32 loads C64 RAM and the ROM memory while holding reset
+    FAIL: 556 memory writes with unknown signals
+modes        every store instruction to $DExx/$DFxx with traps on
+    FAIL: STA $DE00,X            read back $08, expected $22
+    FAIL: STA $DE00,Y            read back $43, expected $33
+    FAIL: STA ($FB),Y            read back $43, expected $44
+    FAIL: STA $DE0C,X (X=0)      read back $3B, expected $CC
+    FAIL: STA $DEFF,X -> $DF09   read back $97, expected $AA
+    firmware saw 17 traps, 9 of them writes; CPU writes lost: 8
+    FAIL: 196 bus contentions
+    FAIL: 8 CPU writes lost
+pair         register writes four cycles apart are all seen
+    FAIL: 631 bus contentions
+throughput   block write and read speed for three ESP32 pin speeds
+     25 ns per pin operation: write 1.06 cycles/byte, read 1.09 cycles/byte
+    FAIL: 4 bus contentions
+     50 ns per pin operation: write 1.07 cycles/byte, read 1.09 cycles/byte
+    FAIL: 4 bus contentions
+    100 ns per pin operation: write 2.15 cycles/byte, read 2.17 cycles/byte
+    FAIL: 4 bus contentions
+badline      taking the bus on bad lines under a running program
+    punctual ESP32: 150 grabs, program made 85 passes, no corruption seen; CPU writes lost 0, floating-bus cycles 150
+    ok
+badline_late the same with an ESP32 that is sometimes late
+    ESP32 with 5-60 us stalls: 150 grabs, program made 104 passes, no corruption seen; CPU writes lost 0, floating-bus cycles 150
+    ok
+7 test(s), 5 failed, cartridge rev C

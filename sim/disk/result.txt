@@ -1,0 +1,7 @@
+241  "one"              prg 
+186  "two"              prg 
+121  "three"            prg 
+116 blocks free.
+Unit 8 drive 0: D64 disk image detached: ../build/disk/test.d64.
+683 blocks handed over in 56 s; 0 never seen, 0 differ from the original, 0 drive errors, 0 with a bad track or sector
+the copy is identical to the original image

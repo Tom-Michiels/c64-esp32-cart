@@ -1,0 +1,16 @@
+# Source: TI SN74AHCT14 datasheet SCLS246T (Oct 2023) Table 5-1 Pin Functions; D/DB/DGV/N/NS/PW 14-pin package - https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf
+pin,name,direction,note
+1,1A,input,Schmitt-trigger input of inverter 1; TTL thresholds; no clamp diode to VCC
+2,1Y,output,output of inverter 1 (Y = not A)
+3,2A,input,Schmitt-trigger input of inverter 2
+4,2Y,output,output of inverter 2
+5,3A,input,Schmitt-trigger input of inverter 3
+6,3Y,output,output of inverter 3
+7,GND,power,ground
+8,4Y,output,output of inverter 4
+9,4A,input,Schmitt-trigger input of inverter 4
+10,5Y,output,output of inverter 5
+11,5A,input,Schmitt-trigger input of inverter 5
+12,6Y,output,output of inverter 6
+13,6A,input,Schmitt-trigger input of inverter 6
+14,VCC,power,supply 4.5 V to 5.5 V
