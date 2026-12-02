@@ -21,6 +21,14 @@ const IMG = {
   copper: path.join(ROOT, "hardware/out/copper_layers.png"),
   doom: path.join(HERE, "assets/doom_frames.png"),
 };
+// Pictures of the case: [file, crop left, top, width, height] in pixels of the
+// 2000 x 1334 originals. They go into the deck as JPEG, 1600 pixels wide.
+const CASE = {
+  hero: ["hero.png", 190, 70, 1560, 1180],
+  side: ["side.png", 150, 320, 1700, 756],
+  rear: ["rear.png", 228, 120, 1560, 1155],
+  detail: ["detail.png", 450, 0, 1300, 1334],
+};
 
 const THEME = {
   name: "C64 ESP32 cartridge",
@@ -136,6 +144,20 @@ async function loadIcons(names) {
     ICONS[n] = "image/png;base64," + buf.toString("base64");
   }
 }
+const PHOTOS = {};
+async function loadPhotos() {
+  for (const [name, [file, left, top, width, height]] of Object.entries(CASE)) {
+    const buf = await sharp(path.join(ROOT, "case/renders", file)).extract({ left, top, width, height })
+      .resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
+    PHOTOS[name] = { data: "image/jpeg;base64," + buf.toString("base64"), ratio: width / height };
+  }
+}
+// A picture of the case, h high; returns its width.
+function photo(s, name, x, y, h, altText) {
+  const w = h * PHOTOS[name].ratio;
+  s.addImage({ data: PHOTOS[name].data, x, y, w, h, altText });
+  return w;
+}
 function icon(s, name, x, y, d, color) {
   s.addShape(S.ellipse, { x, y, w: d, h: d, fill: { color } });
   const k = d * 0.5;
@@ -184,7 +206,8 @@ async function build() {
     "FaGamepad", "FaListUl", "FaSdCard", "FaWifi", "FaCloud", "FaLayerGroup", "FaHdd", "FaSearch", "FaCode", "FaSave",
     "FaTimes", "FaCheck", "FaExclamationTriangle", "FaClock", "FaPlug", "FaMicrochip", "FaHourglassHalf", "FaLock",
     "FaTv", "FaLightbulb", "FaCogs", "FaArrowUp", "FaArrowDown", "FaPowerOff", "FaRandom", "FaStopwatch", "FaBan",
-    "FaQuestion", "FaBatteryHalf", "FaVolumeMute", "FaTools"]);
+    "FaQuestion", "FaBatteryHalf", "FaVolumeMute", "FaTools", "FaCube", "FaGripLines", "FaTag"]);
+  await loadPhotos();
 
   // ---------------------------------------------------------------- 1
   section = "Overview";
@@ -193,10 +216,10 @@ async function build() {
     const s = pres.addSlide({ masterName: "TITLE", sectionTitle: section });
     s.addText("C64 ESP32 cartridge", { placeholder: "title" });
     s.addText("A general-purpose expansion cartridge for the Commodore 64, built around an ESP32-S3", { placeholder: "body" });
-    T(s, "How it works, what it can do, and how the electronics are built", 0.8, 5.6, 7.2, 0.4, { fontSize: 14, color: C.background1 });
+    T(s, "How it works, what it can do, how the electronics are built, and the case around it", 0.8, 5.6, 7.2, 0.4, { fontSize: 14, color: C.background1 });
     T(s, "Rev D · checked in simulation · untested prototype", 0.8, 6.55, 7.2, 0.3, { fontSize: 12, color: C.background1 });
     s.addImage({ path: IMG.top, x: 9.25, y: 0.75, w: 3.516, h: 6.0, altText: "Rendering of the top side of the cartridge board" });
-    s.addNotes("This deck explains the cartridge in three parts: how it talks to the C64, what you can do with it, and how the electronics work. Everything shown is revision D: the design after a verification round that found and fixed five defects. It has been checked in simulation, but no board has been built yet.");
+    s.addNotes("This deck explains the cartridge in four parts: how it talks to the C64, what you can do with it, how the electronics work, and the case around it. Everything shown is revision D: the design after a verification round that found and fixed five defects. It has been checked in simulation, but no board has been built and no case has been printed yet.");
   }
 
   // ---------------------------------------------------------------- 2
@@ -765,6 +788,83 @@ async function build() {
     bullets(s, ["Address latches and address capture", "The three memory chips", "Small parts between the socket pins"], tx + 0.25, 4.8, tw - 0.5, 1.8, { fontSize: 13 });
   }
 
+  // ---------------------------------------------------------------- section 4
+  section = "The case";
+  pres.addSection({ title: section });
+  divider(4, "The case", "A two-part shell in smoked transparent resin, with the lines of a 1980s cartridge, that sits level behind a breadbin C64", "FaCube");
+
+  {
+    const s = slide("A cartridge shell in smoked resin",
+      "The case is two shells for resin printing, in a dark, smoked transparent resin, so the board and the ESP32 stay visible. Its look follows cartridges of the 1980s: bevelled edges instead of rounded ones, grip ribs over the far end, a sunk label field with the name and four stripes, and three square keys. Be clear that this is a rendering of the design files: nothing has been printed. The paint in the engraving and the glass-like polish are finishing steps after printing.");
+    const w = photo(s, "hero", L, 1.5, 5.15, "Rendering of the case with the board in it: a dark transparent shell with a label field, three keys and the board's gold fingers sticking out");
+    const tx = L + w + 0.4, tw = R - tx;
+    const rows = [
+      ["FaEye", C.text2, "Smoked transparent resin", "Dark grey-brown and see-through: the board and the ESP32 stay visible."],
+      ["FaGripLines", C.accent1, "Lines of a 1980s cartridge", "Bevelled edges, five grip ribs over the far end and down both sides, one groove all round."],
+      ["FaTag", C.accent3, "A label field in the lid", "The name in slanted Futura and four stripes that thin out, engraved 0.4 mm deep."],
+      ["FaDotCircle", C.accent2, "Three square keys", "Loose caps on the board’s push buttons, numbered 1 to 3. The lid keeps them in."],
+    ];
+    rows.forEach((r, i) => {
+      const y = 1.5 + i * 1.08;
+      icon(s, r[0], tx, y + 0.05, 0.6, r[1]);
+      T(s, r[2], tx + 0.85, y, tw - 0.85, 0.35, { fontSize: 16, bold: true, valign: "middle" });
+      T(s, r[3], tx + 0.85, y + 0.37, tw - 0.85, 0.6, { fontSize: 13, color: C.accent5 });
+    });
+    card(s, tx, 5.85, tw, 0.8, tint(C.accent4, 88));
+    T(s, "A rendering of the design files: nothing has been printed. The paint in the engraving and the polish are finishing steps.", tx + 0.2, 5.85, tw - 0.4, 0.8, { fontSize: 12, valign: "middle" });
+  }
+
+  {
+    const s = slide("Built around the board, the ESP32 and the C64",
+      "Seen from the side, the case has two heights. The low neck on the left goes into the cartridge opening of the C64, so the tall part, which holds the ESP32 board on its sockets, ends just behind the C64's rear wall. Four feet with stick-on rubber feet carry the case at the height of the expansion port, so the board does not hang on the connector. Four M3 screws go from the top through the board's own mounting holes into nuts in the feet; the rubber feet cover the nuts. At the far end, one opening takes both USB-C plugs. The 18 mm and the distance to the rear wall are assumptions about a breadbin C64 and must be measured before printing.");
+    const gap = 0.25, h = (CW - gap) / (PHOTOS.side.ratio + PHOTOS.rear.ratio);
+    const w1 = photo(s, "side", L, 1.5, h, "The case from the side: a low neck on the left with the board sticking out, a taller part on the right, standing on feet");
+    const x2 = L + w1 + gap;
+    const w2 = photo(s, "rear", x2, 1.5, h, "The case from the far end, with one long opening for the USB-C plugs");
+    T(s, "From the side: the low neck goes into the C64, the tall part ends just behind its rear wall", L, 1.5 + h + 0.06, w1, 0.3, { fontSize: 12, color: C.accent5, align: "center" });
+    T(s, "Far end: one opening for both USB-C plugs", x2, 1.5 + h + 0.06, w2, 0.3, { fontSize: 12, color: C.accent5, align: "center" });
+    const cards = [
+      ["64 × 83 × 28 mm", "outside, without the neck; 2.2 mm walls", C.text2],
+      ["12.7 mm neck", "low enough for the cartridge opening of the C64", C.accent1],
+      ["18 mm", "from desk to board, on four feet with 5 mm rubber feet", C.accent3],
+      ["4 × M3 × 30", "screws through the board’s own holes into nuts in the feet", C.accent2],
+    ];
+    const cy = 1.5 + h + 0.5, ch = 6.65 - cy, cw = (CW - 3 * 0.2) / 4;
+    cards.forEach((d, i) => {
+      const x = L + i * (cw + 0.2);
+      card(s, x, cy, cw, ch);
+      T(s, d[0], x + 0.2, cy + 0.1, cw - 0.4, 0.55, { fontSize: 22, bold: true, color: d[2], valign: "middle" });
+      T(s, d[1], x + 0.2, cy + 0.68, cw - 0.4, ch - 0.76, { fontSize: 12, color: C.accent5 });
+    });
+  }
+
+  {
+    const s = slide("Checked in CAD, not yet printed",
+      "The case is drawn in SolidCraft from a script that holds every dimension. The fit check puts both shells, the three keys, KiCad's 3D model of the board, a block model of the ESP32 board and two USB-C plugs together and finds no overlap. What it cannot check is what it does not know: the real C64 and the real ESP32 board. Those numbers are assumptions at the top of the script. Measure them, change them, and build the parts again before printing.");
+    const iw = 5.15 * PHOTOS.detail.ratio, cwid = CW - iw - 0.35;
+    photo(s, "detail", R - iw, 1.5, 5.15, "Close view of the label field and the three numbered keys");
+    const cols = [
+      ["Checked in CAD", C.accent2, "FaCheck", 1.5, 2.2, [
+        "No overlap between the case, the board’s 3D model, a block model of the ESP32 board and two USB-C plugs",
+        "Each key sits 0.1 mm under its guide and cannot fall out once the case is closed",
+        "Three parts to print, as STEP and STL: upper shell, lower shell, and the key three times"]],
+      ["Still open", C.accent4, "FaQuestion", 3.95, 2.7, [
+        "Never printed: the 2 mm letters, the 0.4 mm engraving and the thin screw tubes are untested in resin",
+        "The C64 is assumed: 19 mm to its rear wall, 18 mm from desk to board. Measure before printing",
+        "Height of the ESP32 board and the place of its USB sockets come from the seller’s drawing",
+        "The BOOT and RST buttons of the ESP32 board cannot be reached with the case closed"]],
+    ];
+    for (const c of cols) {
+      card(s, L, c[3], cwid, c[4], tint(c[1], 90));
+      T(s, c[0], L + 0.3, c[3] + 0.1, cwid - 0.6, 0.4, { fontSize: 18, bold: true, valign: "middle" });
+      c[5].forEach((it, j) => {
+        const y = c[3] + 0.58 + j * 0.52;
+        icon(s, c[2], L + 0.3, y + 0.03, 0.36, c[1]);
+        T(s, it, L + 0.85, y, cwid - 1.1, 0.46, { fontSize: 12.5, valign: "middle" });
+      });
+    }
+  }
+
   // ---------------------------------------------------------------- status
   section = "Where it stands";
   pres.addSection({ title: section });
@@ -773,7 +873,7 @@ async function build() {
       "Be clear about the status when presenting. Revision C looked finished and passed its rule check, but a verification round found five logic defects in it. Revision D fixes them and passes every check that can be done without hardware. Two independent reviews of revision D then found more: on the board a few layout points, in the logic one read fault and several smaller ones. Those are fixed and simulated as well. What remains can only be answered by building it.");
     const cols = [
       ["Checked", C.accent2, "FaCheck", ["Every pin against datasheet tables: no mismatch", "A cycle-exact C64 with the real driver: 12 bus tests and 6 use-case proofs pass", "Chip timing at minimum, maximum and random delays: no violation. Real ESP32-S3: 450 ns per byte, inside one C64 cycle", "Routed board: 0 rule violations. Logic chip files match the equations fuse by fuse", "Two independent reviews: their findings are fixed and simulated"]],
-      ["Not yet", C.accent4, "FaQuestion", ["No board has been built", "The logic chip files have not been burnt into a chip", "The applications around the proven steps", "Real signals on a real C64"]],
+      ["Not yet", C.accent4, "FaQuestion", ["No board has been built", "The logic chip files have not been burnt into a chip", "The applications around the proven steps", "Real signals on a real C64", "The case has not been printed, and its fit to the C64 rests on assumed sizes"]],
     ];
     cols.forEach((c, i) => {
       const x = L + i * (5.9 + 0.333);
@@ -800,7 +900,7 @@ async function build() {
       T(s, st[0], cx - sw / 2 + 0.15, 3.9, sw - 0.3, 0.45, { fontSize: 20, bold: true, color: C.background1, align: "center" });
       T(s, st[1], cx - sw / 2 + 0.2, 4.45, sw - 0.4, 1.4, { fontSize: 14, color: C.background1, align: "center" });
     });
-    T(s, "Board files, parts list and build guide are in the project’s hardware folder.", L, 6.2, CW, 0.35, { fontSize: 14, color: C.background1, align: "center" });
+    T(s, "Board files, parts list and build guide are in the project’s hardware folder; the case is in the case folder.", L, 6.2, CW, 0.35, { fontSize: 14, color: C.background1, align: "center" });
   }
 
   await pres.writeFile({ fileName: OUT });
