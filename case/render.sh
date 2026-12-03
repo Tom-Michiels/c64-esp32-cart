@@ -1,5 +1,5 @@
 #!/bin/sh
-# Product pictures into renders/:  ./render.sh [draft|final] [hero rear top side detail]
+# Product pictures into renders/:  ./render.sh [draft|final] [hero rear top side detail board board_top board_bottom]
 # Exports the board (KiCad) and the case (SolidCraft) as scene files, then renders with Blender Cycles.
 set -e
 cd "$(dirname "$0")"

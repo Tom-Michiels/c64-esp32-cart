@@ -2,6 +2,8 @@
 
 ![The cartridge in its case](case/renders/hero.png)
 
+![The assembled board: the ESP32 dev board and the two logic chips plugged in](case/renders/board.png)
+
 A general-purpose expansion-port cartridge for the Commodore 64, built
 around a plug-in ESP32-S3 dev board. The ESP32 can write and read the C64's
 memory, stand in for cartridge ROM, answer accesses to the I/O area and

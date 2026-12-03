@@ -1,12 +1,16 @@
-"""Product pictures of the case, rendered with Blender Cycles.
+"""Product pictures of the case and of the board, rendered with Blender Cycles.
 
     Blender -b -P blender_scene.py -- [draft|final] [shot ...]
+
+Shots: hero, rear, top, side, detail (in the case) and board, board_top,
+board_bottom (the bare assembled board: dev board and logic chips plugged in).
 
 The shapes are not made here: the case comes from SolidCraft
 (build/blender/case.glb) and the board, with its tracks, solder mask and
 print, from KiCad (build/blender/board.glb); render.sh exports both. This
-script adds what neither has (the ESP32 dev board, the two logic chips),
-gives everything a material, lights it and renders.
+script adds what neither has (the ESP32 dev board, the two logic chips, the
+two large memories under the board), gives everything a material, lights it
+and renders.
 
 Two things in the pictures are finishing steps, not part of the print: the
 engraving is filled with paint, and the resin is polished clear.
@@ -99,6 +103,8 @@ def solder_mask(name):
 
 
 M = {}
+MADE = []           # every object made here, in order
+PARTS = {}          # "case", "plugged" (dev board, logic chips), "board": lists of objects; "rig", "backdrop"; heights
 
 
 def materials():
@@ -112,6 +118,7 @@ def materials():
     M["gold"] = principled("Gold", (1.0, 0.72, 0.30), metallic=1.0, roughness=0.22)
     M["tin"] = principled("Tin", (0.82, 0.83, 0.84), metallic=1.0, roughness=0.28)
     M["can"] = principled("Shield can", (0.80, 0.80, 0.78), metallic=1.0, roughness=0.34)
+    M["usb"] = principled("USB shell", (0.62, 0.62, 0.60), metallic=1.0, roughness=0.36)
     M["copper"] = principled("Copper", (0.95, 0.60, 0.42), metallic=1.0, roughness=0.3)
     M["fr4"] = principled("FR4", (0.28, 0.26, 0.10), roughness=0.6)
     M["mask"] = solder_mask("Solder mask")
@@ -140,10 +147,11 @@ def block(name, x0, y0, z0, x1, y1, z1, mat, bevel=0.0):
         mod = o.modifiers.new("Bevel", "BEVEL")
         mod.width = bevel * MM
         mod.segments = 3
+    MADE.append(o)
     return o
 
 
-def label(text, x, y, z, size, mat, rot=0.0, align="CENTER"):
+def label(text, x, y, z, size, mat, rot=0.0, align="CENTER", face_down=False):
     cu = bpy.data.curves.new(text, "FONT")
     cu.body = text
     cu.size = size * MM
@@ -152,9 +160,51 @@ def label(text, x, y, z, size, mat, rot=0.0, align="CENTER"):
     o = bpy.data.objects.new("Text " + text, cu)
     bpy.context.scene.collection.objects.link(o)
     o.location = v(x, y, z)
-    o.rotation_euler = (0, 0, rot)
+    o.rotation_euler = (0, math.pi if face_down else 0, rot)
     cu.materials.append(mat)
+    MADE.append(o)
     return o
+
+
+def usb_c(xc, y_back, y_mouth, z_board):
+    """A USB-C socket: a thin steel shell with round ends, open towards +y, and the tongue
+    with its contacts inside. 8.94 x 3.16 mm outside, the opening 8.34 x 2.56 mm."""
+    def stadium(w, h, n=14):
+        r = h / 2
+        pts = [(w / 2 - r + r * math.cos(-math.pi / 2 + math.pi * k / n), r * math.sin(-math.pi / 2 + math.pi * k / n)) for k in range(n + 1)]
+        pts += [(-w / 2 + r + r * math.cos(math.pi / 2 + math.pi * k / n), r * math.sin(math.pi / 2 + math.pi * k / n)) for k in range(n + 1)]
+        return pts
+
+    zc = z_board + 1.58
+    outer, inner = stadium(8.94, 3.16), stadium(8.34, 2.56)
+    me = bpy.data.meshes.new("UsbShell")
+    bm = bmesh.new()
+    ring = lambda prof, y: [bm.verts.new(((xc + px) * MM, y * MM, (zc + pz) * MM)) for px, pz in prof]
+    n = len(outer)
+    # each surface gets its own corners, so that the rim stays a crisp edge
+    for prof, flip in ((outer, False), (inner, True)):               # outside and inside of the tube
+        a, b = ring(prof, y_back), ring(prof, y_mouth)
+        for k in range(n):
+            q = (a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])
+            bm.faces.new(q[::-1] if flip else q).smooth = True
+    a, b = ring(outer, y_mouth), ring(inner, y_mouth)                # the rim of the mouth
+    for k in range(n):
+        bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    bm.faces.new(ring(outer, y_back)[::-1])                          # closed at the back
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("UsbShell", me)
+    bpy.context.scene.collection.objects.link(o)
+    me.materials.append(M["usb"])
+    MADE.append(o)
+    block("UsbBack", xc - 3.8, y_back + 0.3, zc - 1.1, xc + 3.8, y_mouth - 5.6, zc + 1.1, M["plastic"])
+    block("UsbTongue", xc - 3.35, y_mouth - 5.7, zc - 0.35, xc + 3.35, y_mouth - 1.3, zc + 0.35, M["plastic"], 0.1)
+    for k in range(12):                                              # contacts on top of the tongue
+        x = xc + (k - 5.5) * 0.5
+        block("UsbContact", x - 0.13, y_mouth - 4.9, zc + 0.35, x + 0.13, y_mouth - 1.6, zc + 0.38, M["gold"])
+    for sx in (-1, 1):                                               # the shell's four legs, soldered into the board
+        for y in (y_back + 1.2, y_mouth - 1.6):
+            block("UsbLeg", xc + sx * 4.45 - 0.2, y - 0.5, z_board - 0.1, xc + sx * 4.45 + 0.2, y + 0.5, z_board + 1.3, M["usb"])
 
 
 def dev_board():
@@ -189,9 +239,7 @@ def dev_board():
         if k < 4:
             block("Antenna", xe, y, za, xe + 0.45, y + 1.5, za + 0.03, M["gold"])
     for i, ux in enumerate(G.USB_X):                     # two USB-C sockets
-        block("UsbShell", ux - 4.47, yb - 7.0, zt, ux + 4.47, yb + 0.3, zt + 3.2, M["tin"], 0.6)
-        block("UsbMouth", ux - 3.9, yb - 0.5, zt + 0.45, ux + 3.9, yb + 0.32, zt + 2.75, M["plastic"], 0.5)
-        block("UsbTongue", ux - 3.3, yb - 1.0, zt + 1.3, ux + 3.3, yb + 0.25, zt + 1.9, M["cream"])
+        usb_c(ux, yb - 6.9, yb + 0.4, zt)
     bx = xb - 19.1                                       # BOOT and RST, the LED and the chips, roughly where the drawing has them
     for name, d in (("BOOT", 28.0), ("RST", 33.2)):
         y = yb - d
@@ -222,6 +270,25 @@ def logic_chips(board_objects):
                     block("Leg", xc + sx * 3.81 - 0.15, y - 0.25, z - 0.5, xc + sx * 3.81 + 0.15, y + 0.25, z + 2.2, M["tin"])
             label("ATF22V10C", xc - 0.9, yc, z + 3.81, 1.9, M["mark"], math.pi / 2)
             label("10PU", xc + 1.4, yc, z + 3.81, 1.5, M["mark"], math.pi / 2)
+
+
+def memories():
+    """The two 512 KB memories under the board: KiCad has no 3D model for their SOP-32 package."""
+    zb = -1.55                                           # the board's bottom face
+    for ref in ("U17", "U18"):
+        x, y, rot, side = G.N.PLACE[ref]
+        block("Sop", x - 10.25, y - 5.65, zb - 2.8, x + 10.25, y + 5.65, zb - 0.2, M["epoxy"], 0.25)
+        for i in range(16):
+            lx = x + (i - 7.5) * 1.27
+            for sy in (-1, 1):
+                ya, yb = sorted((y + sy * 5.6, y + sy * 6.2))
+                block("Leg", lx - 0.2, ya, zb - 1.6, lx + 0.2, yb, zb - 1.35, M["tin"])
+                ya, yb = sorted((y + sy * 6.0, y + sy * 6.2))
+                block("Leg", lx - 0.2, ya, zb - 1.6, lx + 0.2, yb, zb - 0.05, M["tin"])
+                ya, yb = sorted((y + sy * 6.0, y + sy * 7.05))
+                block("Leg", lx - 0.2, ya, zb - 0.25, lx + 0.2, yb, zb - 0.03, M["tin"])
+        label("AS6C4008-55SIN", x, y + 1.3, zb - 2.81, 1.8, M["mark"], 0.0, face_down=True)
+        label("ALLIANCE", x, y - 1.6, zb - 2.81, 1.4, M["mark"], 0.0, face_down=True)
 
 
 # ------------------------------------------------------------------ imported parts
@@ -283,6 +350,7 @@ def build():
             o.parent = None
             o.matrix_world = world
     bpy.context.view_layer.update()
+    PARTS["case"] = [o for o in case if o.name in keep]
     for o in case:
         if o.name not in keep:
             bpy.data.objects.remove(o, do_unlink=True)
@@ -319,8 +387,24 @@ def build():
                     b.inputs["Roughness"].default_value = 0.3
                 else:
                     b.inputs["Roughness"].default_value = 0.45
-    logic_chips([o for o in board if o.type == "MESH"])
+    meshes = [o for o in board if o.type == "MESH"]
+    PARTS["board"] = meshes
+    zs = [(o.matrix_world @ Vector(c)).z / MM for o in meshes for c in o.bound_box]
+    PARTS["top_z"] = max(zs)                             # tallest part on the top side, without the dev board
+    n = len(MADE)
+    memories()
+    PARTS["bottom_z"] = min(zs + [(o.matrix_world @ Vector(c)).z / MM for o in MADE[n:] if o.type == "MESH" for c in o.bound_box])
+    n = len(MADE)
+    logic_chips(meshes)
     dev_board()
+    PARTS["plugged"] = MADE[n:]
+    # everything hangs on one handle, so that a shot can turn the board over
+    rig = bpy.data.objects.new("Rig", None)
+    bpy.context.scene.collection.objects.link(rig)
+    for o in list(bpy.data.objects):
+        if o.parent is None and o is not rig:
+            o.parent = rig
+    PARTS["rig"] = rig
     backdrop()
 
 
@@ -346,6 +430,7 @@ def backdrop():
     bpy.context.scene.collection.objects.link(o)
     o.location = v(G.XM, 57.0, 0)
     me.materials.append(M["backdrop"])
+    PARTS["backdrop"] = o
 
 
 # ------------------------------------------------------------------ light and camera
@@ -377,6 +462,12 @@ SHOTS = {      # az: 0 looks from the C64's side, 90 from the right; el: degrees
     "top":    dict(az=0, el=89, d=0.42, lens=85, target=(G.XM, 57, 0), focus=(G.XM, 57, 21)),
     "side":   dict(az=90, el=7, d=0.38, lens=85, target=(G.XM, 57, 2), focus=(G.X1, 57, 5)),
     "detail": dict(az=18, el=38, d=0.22, lens=85, target=(26, 40, 14), focus=(26, 40, 21)),
+    # the assembled board without the case; "flip" turns it over sideways, bottom up
+    "board":        dict(az=32, el=36, d=0.31, lens=85, target=(G.XM, 47, 3), focus=(G.XM, 38, 8), case=False),
+    "usb":          dict(az=152, el=24, d=0.16, lens=85, target=(G.XM - 11, 92, 14), focus=(G.XM - 11, 93, 14), case=False),
+    "board_top":    dict(az=0, el=89, d=0.275, lens=85, target=(G.XM, 50, 0), focus=(G.XM, 50, 2), case=False, portrait=True),
+    "board_bottom": dict(az=0, el=89, d=0.275, lens=85, target=(G.XM, 50, 0), focus=(G.XM, 50, 2), case=False, portrait=True,
+                         flip=True, plugged=False),
 }
 
 
@@ -385,14 +476,34 @@ def stage(shot):
     scene = bpy.context.scene
     for o in [o for o in scene.objects if o.type in ("LIGHT", "CAMERA")]:
         bpy.data.objects.remove(o, do_unlink=True)
+    in_case, plugged, flip = s.get("case", True), s.get("plugged", True), s.get("flip", False)
+    for o in PARTS["case"]:
+        o.hide_render = not in_case
+    for o in PARTS["plugged"]:
+        o.hide_render = not plugged
+    rig = PARTS["rig"]
+    rig.rotation_euler = (0, math.pi if flip else 0, 0)
+    rig.location = v(2 * G.XM if flip else 0, 0, 0)
+    # the desk: under the rubber feet, or right under whatever the bare board lies on
+    floor = G.Z_DESK if in_case else (-PARTS["top_z"] if flip else PARTS["bottom_z"])
+    PARTS["backdrop"].location.z = (floor - G.Z_DESK - 0.02) * MM
+    w, h = (720, 480) if QUALITY == "draft" else (2000, 1334)
+    scene.render.resolution_x, scene.render.resolution_y = (h, w) if s.get("portrait") else (w, h)
     centre = v(G.XM, 57, 5)
     az = s["az"]
     # the lamps turn with the camera, so every view is lit the same way
-    lamp("Key", centre, 0.55, az - 55, 52, 0.45, 0.45, 7)
-    lamp("Fill", centre, 0.60, az + 65, 22, 0.50, 0.40, 1.8, (1.0, 0.96, 0.92))
-    lamp("Rim", centre, 0.60, az + 150, 48, 0.12, 0.70, 8, (0.95, 0.97, 1.0))
-    lamp("Kick", centre, 0.55, az - 140, 20, 0.10, 0.50, 3)
-    lamp("Top", centre, 0.55, az + 90, 68, 0.35, 0.35, 1.6)
+    if s["el"] > 80:
+        # straight from above: every lamp low, or the glossy board mirrors it into the lens
+        lamp("Key", centre, 0.55, az - 55, 33, 0.45, 0.45, 11)
+        lamp("Fill", centre, 0.60, az + 65, 22, 0.50, 0.40, 4.0, (1.0, 0.96, 0.92))
+        lamp("Rim", centre, 0.60, az + 150, 30, 0.12, 0.70, 7, (0.95, 0.97, 1.0))
+        lamp("Kick", centre, 0.55, az - 140, 20, 0.10, 0.50, 3)
+    else:
+        lamp("Key", centre, 0.55, az - 55, 52, 0.45, 0.45, 7)
+        lamp("Fill", centre, 0.60, az + 65, 22, 0.50, 0.40, 1.8, (1.0, 0.96, 0.92))
+        lamp("Rim", centre, 0.60, az + 150, 48, 0.12, 0.70, 8, (0.95, 0.97, 1.0))
+        lamp("Kick", centre, 0.55, az - 140, 20, 0.10, 0.50, 3)
+        lamp("Top", centre, 0.55, az + 90, 68, 0.35, 0.35, 1.6)
     cam = bpy.data.cameras.new("Camera")
     cam.lens = s["lens"]
     cam.sensor_width = 36

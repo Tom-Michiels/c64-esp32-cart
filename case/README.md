@@ -7,6 +7,10 @@
 | ![From the far end](renders/rear.png) | ![From above](renders/top.png) |
 | ![From the side](renders/side.png) | ![Keys and label](renders/detail.png) |
 
+The board on its own, with the ESP32 dev board and the two logic chips
+plugged in, is in `renders/board.png`, `renders/board_top.png` and
+`renders/board_bottom.png`.
+
 These are renderings of the design files, made with Blender Cycles; the
 case has not been printed. Two things in them are finishing steps and not
 part of the print: the engraved name, stripes and numbers are filled with
@@ -134,7 +138,7 @@ assumptions), and whether the tall thin screw tubes survive in your resin.
 | `gen_case.py` | All dimensions; writes the SolidCraft scripts into `build/` |
 | `build.sh` | Builds the parts, exports `print/`, runs the fit check |
 | `check.sh` | Builds one part and prints what SolidCraft measured |
-| `render.sh`, `blender_scene.py` | Product pictures into `renders/` (`./render.sh final`): the case from SolidCraft and the board from KiCad, lit and rendered in Blender Cycles |
+| `render.sh`, `blender_scene.py` | Product pictures into `renders/` (`./render.sh final`): the case from SolidCraft and the board from KiCad, lit and rendered in Blender Cycles. The dev board, the two logic chips and the two large memories are simple models made in the script |
 | `board.step` | The cartridge board with its parts, exported from KiCad |
 | `print/` | STEP and STL of the three parts |
 | `renders/` | Pictures |

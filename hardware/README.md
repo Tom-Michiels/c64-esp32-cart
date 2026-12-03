@@ -1,5 +1,12 @@
 # C64 ESP32 cartridge, rev D
 
+| Top, with the dev board and the two logic chips plugged in | Bottom |
+|---|---|
+| ![Top side of the assembled board](../case/renders/board_top.png) | ![Bottom side of the board](../case/renders/board_bottom.png) |
+
+Renderings of the design files (`../case/render.sh`): nothing has been
+built. The bare board as JLCPCB delivers it is in `out/board_both_sides.png`.
+
 A C64 expansion-port cartridge built around a plug-in ESP32-S3 dev board.
 The ESP32 can write and read the C64's memory, emulate cartridge ROM,
 answer accesses to the I/O area, and drive the C64's control lines. It is a

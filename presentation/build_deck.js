@@ -28,6 +28,10 @@ const CASE = {
   side: ["side.png", 150, 320, 1700, 756],
   rear: ["rear.png", 228, 120, 1560, 1155],
   detail: ["detail.png", 450, 0, 1300, 1334],
+  // the assembled board without the case; the two views from above are 1334 x 2000
+  board: ["board.png", 120, 60, 1760, 1214],
+  boardTop: ["board_top.png", 130, 90, 1074, 1830],
+  boardBottom: ["board_bottom.png", 130, 90, 1074, 1830],
 };
 
 const THEME = {
@@ -249,15 +253,38 @@ async function build() {
   // ---------------------------------------------------------------- 3
   {
     const s = slide("The board at a glance",
-      "Top and bottom of the board as rendered by KiCad. It is as wide as an original cartridge board and 100 mm long. All chips are in packages that can be soldered by hand. The control logic sits in two programmable chips in sockets, so a logic error found later does not need a new board.");
-    s.addImage({ path: IMG.top, x: L, y: 1.5, w: 2.75, h: 4.69, altText: "Top side of the board" });
-    s.addImage({ path: IMG.bottom, x: L + 2.95, y: 1.5, w: 2.75, h: 4.69, altText: "Bottom side of the board" });
+      "Top and bottom of the assembled board, as renderings of the design files: nothing has been built. On top, the ESP32 dev board and the two programmable logic chips are plugged into their sockets. The board is as wide as an original cartridge board and 100 mm long. All chips are in packages that can be soldered by hand. The control logic sits in the two socketed chips, so a logic error found later does not need a new board.");
+    const bh = 4.69, bw = bh * PHOTOS.boardTop.ratio;
+    photo(s, "boardTop", L + (2.75 - bw) / 2, 1.5, bh, "Top side of the assembled board: the ESP32 dev board on its sockets along the left, four chips beside it, the two logic chips in sockets on the right, three push buttons and the edge fingers");
+    photo(s, "boardBottom", L + 2.95 + (2.75 - bw) / 2, 1.5, bh, "Bottom side of the board: three memory chips, four latches and small parts");
     T(s, "Top", L, 6.25, 2.75, 0.3, { fontSize: 12, color: C.accent5, align: "center" });
     T(s, "Bottom", L + 2.95, 6.25, 2.75, 0.3, { fontSize: 12, color: C.accent5, align: "center" });
     const st = [["58 × 100 mm", "as wide as a stock cartridge board", C.text2], ["4 layers", "one of them a ground plane", C.text2],
       ["17 chips", "hand-solderable, on both sides", C.accent3], ["1 MB", "memory that looks like ROM to the C64", C.accent6],
       ["3 buttons", "free for the ESP32 software", C.accent2], ["2 sockets", "logic chips that can be reprogrammed", C.accent1]];
     st.forEach((d, i) => stat(s, d[0], d[1], 6.75 + (i % 2) * 3.09, 1.5 + Math.floor(i / 2) * 1.72, 2.89, 1.5, d[2], 26));
+  }
+
+  // ---------------------------------------------------------------- assembled
+  {
+    const s = slide("Three parts plug in",
+      "The same board from an angle, as it will look when assembled. The ESP32-S3 dev board is not soldered on: it plugs into two rows of sockets, so it can be taken off to flash it or be replaced. The two programmable logic chips sit in sockets as well. Everything else is soldered. This is a rendering of the design files; nothing has been built.");
+    const h = 5.15, w = photo(s, "board", L, 1.5, h, "The assembled board from an angle: the black ESP32 dev board with its metal-capped module stands on two rows of sockets, the two logic chips sit in sockets beside it");
+    const tx = L + w + 0.4, tw = R - tx;
+    const rows = [
+      ["FaMicrochip", C.accent2, "ESP32-S3 dev board", "On two 22-pin sockets: antenna towards the C64, USB-C at the far end."],
+      ["FaCogs", C.accent3, "Two logic chips", "ATF22V10C in sockets: the bus timing. A logic error is fixed by burning them again."],
+      ["FaDotCircle", C.accent1, "Three push buttons", "Free for the ESP32 software."],
+      ["FaPlug", C.text2, "Edge connector", "44 gold fingers into the C64's expansion port."],
+    ];
+    rows.forEach((r, i) => {
+      const y = 1.5 + i * 1.08;
+      icon(s, r[0], tx, y + 0.05, 0.6, r[1]);
+      T(s, r[2], tx + 0.85, y, tw - 0.85, 0.35, { fontSize: 16, bold: true, valign: "middle" });
+      T(s, r[3], tx + 0.85, y + 0.37, tw - 0.85, 0.6, { fontSize: 13, color: C.accent5 });
+    });
+    card(s, tx, 5.85, tw, 0.8, tint(C.accent4, 88));
+    T(s, "A rendering of the design files: nothing has been built.", tx + 0.2, 5.85, tw - 0.4, 0.8, { fontSize: 12, valign: "middle" });
   }
 
   // ---------------------------------------------------------------- section 1
