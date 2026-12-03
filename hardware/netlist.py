@@ -299,12 +299,12 @@ PLACE = {
     "D2": (56.8, 77.83, 90, "F"), "R10": (56.8, 81.68, -90, "F"),
     # top, far end: two resistor networks and the debug header; on the bottom there,
     # the supply diode and its capacitor
-    "RN1": (8.3, 94.2, 0, "F"), "RN2": (8.3, 97.5, 0, "F"), "J5": (32.1, 97.5, 90, "F"),
+    "RN1": (8.3, 94.5, 0, "F"), "RN2": (8.3, 97.8, 0, "F"), "J5": (32.1, 97.5, 90, "F"),
     "C13": (32.6, 94.6, 0, "B"), "D1": (39.8, 94.6, 0, "B"),
     # bottom, near the fingers: the address latches
     "U2": (24.2, 18.0, -90, "B"), "U1": (44.4, 18.0, -90, "B"),
     # bottom, between the fingers and the dev board: the two address-capture latches
-    "U11": (13.6, 30.7, 90, "B"), "U20": (30.4, 30.7, 90, "B"),
+    "U11": (14.2, 30.7, 90, "B"), "U20": (30.4, 30.7, 90, "B"),
     # bottom, under the dev board: the three memories with their pin rows across the
     # board, so that address and data lines run straight from one to the next;
     # each capacitor in the gap below its chip
@@ -324,6 +324,28 @@ PLACE = {
 # Neighbouring pads on one signal that gen_board.py joins with a straight track on top
 # before the autorouter starts: (part, pin, part, pin).
 PRELINKS = [("RN3", "9", "J4", "6")]        # SD_CS: pull-up to the SD header, 3.6 mm apart
+
+# The 5 V backbone, laid by gen_board.py before the autorouter starts: (side, width, points).
+# The router on its own strings every 5 V pin on one 0.4 mm track, 150 mm long before it
+# reaches the diode that feeds the dev board. This is a 1 mm track instead: from the two
+# 5 V fingers up the left edge, round the mounting hole on the bottom, along the left edge
+# and the far end to D1. The router hangs the chips on it wherever it is nearest.
+# U11 sits 0.6 mm further right than it needs to, and RN1 and RN2 0.3 mm further up, to let it pass.
+BACKBONE_NET = V5
+BACKBONE = [
+    ("F", 1.4, [(5.08, 4.05), (5.08, 9.3)]),                # finger 2, full width
+    ("F", 1.4, [(7.62, 4.05), (7.62, 9.3)]),                # finger 3
+    ("F", 1.0, [(7.62, 9.3), (5.08, 9.3), (4.84, 11.5), (2.2, 14.14), (2.2, 21.4), (2.2, 22.6)]),   # through C11's pad, to the left edge
+    ("B", 1.0, [(2.2, 21.4), (2.2, 22.6)]),                 # joins the two vias on the bottom
+    ("B", 0.8, [(2.2, 22.6), (3.2, 22.6), (7.5, 24.9), (7.5, 30.4), (2.2, 35.7)]),      # round the mounting hole, left of U11
+    ("B", 1.0, [(2.2, 35.7), (2.2, 91.4), (3.75, 92.95), (41.46, 92.95), (42.3, 92.95), (42.3, 94.6)]),     # left edge, far end, D1's pad
+    ("B", 0.4, [(41.46, 91.2), (41.46, 92.95)]),            # C16 onto the backbone
+    ("B", 0.4, [(43.6, 92.3), (42.3, 92.95)]),              # ... and up through a via to U12's supply pin,
+    ("F", 0.4, [(42.45, 91.22), (43.6, 92.3)]),             #     which sits right above C16 on the other side
+]
+# Every corner and end above is either on a pad centre (gen_board.py snaps points within 0.3 mm
+# of one) or a corner of another piece: the autorouter only sees a connection at such points.
+BACKBONE_VIAS = [(2.2, 21.4), (2.2, 22.6), (43.6, 92.3)]
 # Read-back resistors R1-R8 and the status-line resistors R14-R16: on top under the
 # dev board, each beside the socket pin of its ESP32 line
 _j1_y = {GPIO[name]: 38.0 + 2.54 * i for i, name in enumerate(devkit_j1) if name in GPIO}

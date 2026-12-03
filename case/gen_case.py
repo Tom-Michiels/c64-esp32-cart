@@ -297,6 +297,18 @@ def dev_board(plugs=True):
     return c
 
 
+def memories():
+    """The two large memory chips under the board as plain blocks: KiCad has no 3D model for
+    their package, so its board model leaves them out. 20.5 x 14.1 mm over the leads,
+    3.0 mm high at most (package drawing in hardware/verify/pins/notes.md)."""
+    c = []
+    for ref in ("U17", "U18"):
+        x, y, rot, side = N.PLACE[ref]
+        assert side == "B" and rot % 180 == 90      # lying across the board
+        c.append(box("Mem" + ref, x - 10.25, y - 7.05, -PCB_T - 3.0, x + 10.25, y + 7.05, -PCB_T, body="Mem" + ref))
+    return c
+
+
 def hardware_and_looks():
     """Screws, rubber feet and materials, for the pictures only."""
     c = []
@@ -325,7 +337,7 @@ def hardware_and_looks():
 
 
 def assembly(check=True):
-    c = top_shell() + bottom_shell() + caps() + dev_board(plugs=check)
+    c = top_shell() + bottom_shell() + caps() + dev_board(plugs=check) + (memories() if check else [])
     c += [{"command": "file.insert_step", "params": {"path": os.path.join(HERE, "board.step")}},
           # KiCad's STEP: sheet coordinates with y downwards and z = 0 on the bottom of the board
           {"command": "occurrence.move", "params": {"occurrence": "board:1", "space": "world", "translate": [-100.0, 140.0, -1.51], "move_grounded": True}}]

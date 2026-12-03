@@ -2,7 +2,7 @@
 
   KiCad-python route.py export     -> out/cart.dsn
   java -jar tools/freerouting-1.9.0.jar -de out/cart.dsn -do out/cart.ses -mp 300
-  KiCad-python route.py import     -> cart.kicad_pcb (routed, zones filled)
+  KiCad-python route.py import     -> cart.kicad_pcb (routed, zones filled; runs "pour" itself)
 """
 import os
 import sys
@@ -97,6 +97,71 @@ def add_ground_pour(board):
     print("ground pours filled, %d stitching vias" % placed)
 
 
+def tidy_junctions(board):
+    """Make every junction a proper one. The router ends tracks on the body of the pre-laid
+    backbone, and now and then lays a short track right on top of it.
+      - a track that lies wholly on another track of the same net, layer and at least
+        its width is removed
+      - where a track ends on the centre line of another, that one is cut in two there,
+        so that the end meets a corner and is not reported as dangling"""
+    import math
+
+    # Work on plain numbers: asking a track that has been taken off the board for its ends crashes.
+    items = []
+    for t in board.GetTracks():
+        if t.Type() == pcbnew.PCB_TRACE_T:
+            a, c = t.GetStart(), t.GetEnd()
+            items.append(dict(t=t, key=(t.GetNetCode(), t.GetLayer()), a=(a.x, a.y), c=(c.x, c.y), w=t.GetWidth(),
+                              locked=t.IsLocked(), live=True))
+    by = {}
+    for it in items:
+        by.setdefault(it["key"], []).append(it)
+
+    def on(q, it, inside=False):
+        """Is point q on the centre line of the track (to a micrometre)? inside: not at its ends."""
+        a, c = it["a"], it["c"]
+        L2 = (c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2
+        if L2 == 0:
+            return False
+        k = ((q[0] - a[0]) * (c[0] - a[0]) + (q[1] - a[1]) * (c[1] - a[1])) / L2
+        if k < 0.0 or k > 1.0:
+            return False
+        if math.hypot(q[0] - a[0] - k * (c[0] - a[0]), q[1] - a[1] - k * (c[1] - a[1])) > 1000:
+            return False
+        return not inside or min(math.dist(q, a), math.dist(q, c)) > 1000
+
+    removed = 0
+    for group in by.values():
+        for it in group:
+            if it["locked"]:
+                continue
+            if any(u is not it and u["live"] and u["w"] >= it["w"] and on(it["a"], u) and on(it["c"], u) for u in group):
+                board.Remove(it["t"])
+                it["live"] = False
+                removed += 1
+    cuts = 0
+    for group in by.values():
+        i = 0
+        while i < len(group):
+            it = group[i]
+            q = None
+            if it["live"]:
+                q = next((p for u in group if u is not it and u["live"] for p in (u["a"], u["c"]) if on(p, it, True)), None)
+            if q is None:
+                i += 1
+                continue
+            t = it["t"]
+            new = pcbnew.PCB_TRACK(board)
+            new.SetStart(VECTOR2I(int(q[0]), int(q[1]))); new.SetEnd(VECTOR2I(int(it["c"][0]), int(it["c"][1])))
+            new.SetWidth(it["w"]); new.SetLayer(t.GetLayer()); new.SetNet(t.GetNet()); new.SetLocked(it["locked"])
+            board.Add(new)
+            t.SetEnd(VECTOR2I(int(q[0]), int(q[1])))
+            group.append(dict(t=new, key=it["key"], a=q, c=it["c"], w=it["w"], locked=it["locked"], live=True))
+            it["c"] = q
+            cuts += 1                           # look at the same track again: it may need another cut
+    print("junctions tidied: %d track(s) on top of another removed, %d cut(s) where a track ends on another" % (removed, cuts))
+
+
 def shrink_boundary(inset=0.35):
     """Give the router a board outline pulled in from the real edge, so that
     no track ends up closer to the edge than the 0.4 mm design rule (its own
@@ -139,6 +204,14 @@ def main():
             board.Remove(t)
         if stubs:
             print("removed %d dangling stub(s)" % len(stubs))
+        tidy_junctions(board)
+        pcbnew.SaveBoard(PCB, board)
+        sys.stdout.flush()
+        # The pours go on in a fresh process: KiCad crashes when it fills zones on a board
+        # whose tracks were cut and taken off a moment ago.
+        import subprocess
+        subprocess.check_call([sys.executable, os.path.abspath(__file__), "pour"])
+    elif cmd == "pour":
         add_ground_pour(board)
         pcbnew.SaveBoard(PCB, board)
         print("saved", PCB)

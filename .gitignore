@@ -29,3 +29,4 @@ sim/third_party/chips/
 
 # a copy of the dev board's factory flash
 firmware/esp32/factory_backup/
+hardware/out/placement.json

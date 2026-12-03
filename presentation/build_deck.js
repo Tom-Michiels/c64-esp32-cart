@@ -769,12 +769,12 @@ async function build() {
   // ---------------------------------------------------------------- 25
   {
     const s = slide("Both sides of a four-layer board",
-      "The four copper layers. The second layer is an almost solid ground plane, which gives every signal a short return path. Putting chips on both sides kept the board as narrow as an original cartridge, at the price of a dense layout. Routing was done by an autorouter, with the ground connections wired by script.");
+      "The four copper layers. The second layer is an almost solid ground plane, which gives every signal a short return path. Putting chips on both sides kept the board as narrow as an original cartridge, at the price of a dense layout. Routing was done by an autorouter; the ground connections and a 1 mm wide 5 V backbone along the left edge and the far end were laid by script before it started.");
     s.addImage({ path: IMG.copper, x: L, y: 1.56, w: 7.83, h: 3.17, altText: "The four copper layers of the board" });
     ["Top: signals", "Inner 1: ground plane", "Inner 2: signals", "Bottom: signals"].forEach((t, i) =>
       T(s, t, L + i * 7.83 / 4, 4.85, 7.83 / 4, 0.3, { fontSize: 12, color: C.accent5, align: "center" }));
     const sw = (7.83 - 3 * 0.2) / 4;
-    [["0.15 mm", "tracks"], ["0.3 mm", "via holes"], ["≈ 260", "signal vias"], ["1.6 mm", "thick, gold fingers"]].forEach((d, i) => {
+    [["0.15 mm", "tracks"], ["0.3 mm", "via holes"], ["≈ 290", "signal vias"], ["1.6 mm", "thick, gold fingers"]].forEach((d, i) => {
       const x = L + i * (sw + 0.2);
       card(s, x, 5.4, sw, 1.25);
       T(s, d[0], x + 0.15, 5.48, sw - 0.3, 0.6, { fontSize: 22, bold: true, color: C.text2, valign: "middle" });

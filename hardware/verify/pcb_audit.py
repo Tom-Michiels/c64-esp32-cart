@@ -8,8 +8,12 @@
     J1 on the right, rows 25.40 mm apart (netlist DEVKIT_ROW)
   - the SRAM footprints fit the package drawings in pins/notes.md
   - every chip has its 100 nF capacitor close to its supply pin: on the same
-    side within 6 mm, or on the other side directly under the pin (2 mm)
+    side within 6 mm, or on the other side directly under the pin (2 mm);
+    and, once the board is routed, joined to that pin by at most 12 mm of
+    copper (a capacitor right under a pin is no use if the track between
+    them goes round by another chip)
 """
+import heapq
 import math
 import os
 import sys
@@ -140,7 +144,93 @@ for ref, lo, hi, body in (("U17", 14.097 - 0.305, 14.097 + 0.305, 11.303), ("U19
     print("  %s pads cover %.2f to %.2f mm across; leads span %.2f to %.2f, body %.2f" % (ref, inner, outer, lo, hi, body))
 
 # 6. decoupling: distance from each chip's supply pin to its capacitor
+def seg_dist(a, b, c, d):
+    """Smallest distance between segments a-b and c-d."""
+    def pt(p, q, r):
+        vx, vy = r[0] - q[0], r[1] - q[1]
+        L = vx * vx + vy * vy
+        t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - q[0]) * vx + (p[1] - q[1]) * vy) / L))
+        return math.hypot(p[0] - q[0] - t * vx, p[1] - q[1] - t * vy)
+    def cross(o, p, q):
+        return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])
+    if cross(a, b, c) * cross(a, b, d) < 0 and cross(c, d, a) * cross(c, d, b) < 0:
+        return 0.0
+    return min(pt(a, c, d), pt(b, c, d), pt(c, a, b), pt(d, a, b))
+
+
+_copper = {}
+
+
+def copper(net):
+    """The tracks, vias and pads of one net as a graph: (items, neighbours). Tracks are cut
+    into pieces of at most 1 mm so that a branch half-way along one is measured from there."""
+    if net in _copper:
+        return _copper[net]
+    items = []
+    for t in board.GetTracks():
+        if t.GetNetname() != net:
+            continue
+        if t.Type() == pcbnew.PCB_VIA_T:
+            q = (mm(t.GetPosition().x), mm(t.GetPosition().y))
+            items.append(dict(a=q, b=q, r=mm(t.GetWidth(pcbnew.F_Cu)) / 2, layers=None, len=0.0, pad=None))
+        else:
+            a = (mm(t.GetStart().x), mm(t.GetStart().y)); b = (mm(t.GetEnd().x), mm(t.GetEnd().y))
+            n = max(1, int(math.ceil(math.dist(a, b))))
+            for i in range(n):
+                q1 = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
+                q2 = (a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n)
+                items.append(dict(a=q1, b=q2, r=mm(t.GetWidth()) / 2, layers={t.GetLayer()}, len=math.dist(q1, q2), pad=None))
+    for f in board.GetFootprints():
+        for pad in f.Pads():
+            if pad.GetNetname() != net:
+                continue
+            bb = pad.GetBoundingBox()
+            c = (mm(bb.GetCenter().x), mm(bb.GetCenter().y))
+            hx, hy = mm(bb.GetWidth()) / 2, mm(bb.GetHeight()) / 2
+            r = min(hx, hy)                         # a pad as a thick line along its long side
+            a, b = ((c[0] - hx + r, c[1]), (c[0] + hx - r, c[1])) if hx >= hy else ((c[0], c[1] - hy + r), (c[0], c[1] + hy - r))
+            layers = None if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH else {pcbnew.F_Cu if pad.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu}
+            items.append(dict(a=a, b=b, r=r, layers=layers, len=0.0, pad=pad))
+    near = [[] for _ in items]
+    for i, u in enumerate(items):
+        for j in range(i + 1, len(items)):
+            v = items[j]
+            if u["layers"] is not None and v["layers"] is not None and not (u["layers"] & v["layers"]):
+                continue
+            if abs(u["a"][0] - v["a"][0]) > 6 or abs(u["a"][1] - v["a"][1]) > 6:
+                continue
+            if seg_dist(u["a"], u["b"], v["a"], v["b"]) <= u["r"] + v["r"] + 0.001:
+                near[i].append(j); near[j].append(i)
+    _copper[net] = (items, near)
+    return _copper[net]
+
+
+def copper_path(net, pad_a, pad_b):
+    """Millimetres of track between two pads of one net; None if tracks do not join them."""
+    items, near = copper(net)
+    src = next(i for i, u in enumerate(items) if u["pad"] is not None and u["pad"].GetPosition() == pad_a.GetPosition()
+               and u["pad"].GetParentFootprint().GetReference() == pad_a.GetParentFootprint().GetReference())
+    dst = next(i for i, u in enumerate(items) if u["pad"] is not None and u["pad"].GetPosition() == pad_b.GetPosition()
+               and u["pad"].GetParentFootprint().GetReference() == pad_b.GetParentFootprint().GetReference())
+    dist = {src: 0.0}
+    heap = [(0.0, src)]
+    while heap:
+        d0, i = heapq.heappop(heap)
+        if i == dst:
+            return d0
+        if d0 > dist.get(i, 1e9):
+            continue
+        for j in near[i]:
+            d1 = d0 + items[j]["len"]
+            if d1 < dist.get(j, 1e9):
+                dist[j] = d1
+                heapq.heappush(heap, (d1, j))
+    return None
+
+
+routed = any(t.Type() == pcbnew.PCB_TRACE_T and not t.IsLocked() for t in board.GetTracks())
 worst = 0
+worst_path = (0.0, "")
 other_side = []
 for p in N.PARTS:
     if "decouples" not in p:
@@ -158,12 +248,23 @@ for p in N.PARTS:
     worst = max(worst, d)
     if d > 6.0:
         problems.append("%s is %.1f mm from the supply pin of %s" % (p["ref"], d, chip["ref"]))
+    if routed:
+        paths = [copper_path(rail, a, b) for a in vcc for b in cap]
+        paths = [q for q in paths if q is not None]
+        if not paths:
+            problems.append("%s is not joined to the supply pin of %s by tracks" % (p["ref"], chip["ref"]))
+        else:
+            worst_path = max(worst_path, (min(paths), p["ref"]))
+            if min(paths) > 12.0:
+                problems.append("%s reaches the supply pin of %s through %.1f mm of track" % (p["ref"], chip["ref"], min(paths)))
 
 print("board audit: %d pads compared with the netlist; fingers reach %.1f mm; farthest decoupling capacitor %.1f mm from its supply pin"
       % (checked, finger_y, worst))
+if routed:
+    print("  longest track between a capacitor and its chip's supply pin: %.1f mm (%s)" % worst_path)
 for pr in problems:
     print("  PROBLEM " + pr)
 if other_side:
-    print("  on the other side, directly under the supply pin: " + " ".join(other_side))
+    print("  on the other side, under the supply pin: " + " ".join(other_side))
 print("%d problems" % len(problems))
 sys.exit(1 if problems else 0)

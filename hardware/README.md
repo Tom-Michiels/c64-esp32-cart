@@ -41,9 +41,10 @@ Do not build those.
 | `USECASES.md` | What the board can and cannot be used for |
 | `CONNECTIONS.md` | The schematic as tables: every chip pin by pin, every net, register bits, logic equations |
 | `BOM.csv` | Parts list |
+| `out/placement.pdf`, `out/placement_top.png`, `out/placement_bottom.png` | **Where every part goes**, both sides, each with its name; values by colour |
 | `cart.kicad_pcb`, `cart.kicad_pro`, `cart.kicad_dru` | The board, opens in KiCad 9 |
 | `netlist.py`, `gal.py` | The circuit and the logic equations as data; everything else is generated from them |
-| `gen_board.py`, `route.py`, `gen_docs.py`, `gen_gal.py`, `build.sh` | Regenerate board, routing, docs, logic sources, Gerbers |
+| `gen_board.py`, `route.py`, `gen_docs.py`, `gen_placement.py`, `gen_gal.py`, `build.sh` | Regenerate board, routing, docs, placement drawing, logic sources, Gerbers |
 | `verify/` | Pin tables from datasheets, the audits, the timing bench, the collected facts |
 | `../sim/` | The system simulation; `../firmware/core/` the bus driver it runs |
 
@@ -110,8 +111,10 @@ logic gates and flip-flops each, defined by a file burnt into them.
 
 ## Building it
 
-Parts sit on both sides. `BOM.csv` and `CONNECTIONS.md` say which side each
-part is on. Solder in this order:
+Parts sit on both sides. Print `out/placement.pdf`: it shows every part on
+each side with its name, which the silkscreen has no room for, and its
+value as a colour. `BOM.csv` and `CONNECTIONS.md` say the same as lists.
+Solder in this order:
 
 1. **Bottom side, surface-mount parts.** The board still lies flat. U1, U2
    (address latches), U11, U20 (address capture), U17, U18 (the two large
@@ -146,11 +149,13 @@ Things to watch:
 - U24 must be a 74**HC**1G14, not AHC, AHCT or LVC: its switching
   thresholds set a delay.
 - The small capacitors next to the chips have no printed name: they are
-  all 100 nF, except C24 (100 pF) between the socket rows. D1: stripe as
-  printed.
+  all 100 nF, except C24 (100 pF) between the socket rows. The placement
+  drawing names each one. D1: stripe as printed.
 - Dev board orientation: antenna end towards the C64, USB at the far end.
-  The `3V3` and `5V G` marks at the ends of the J1 row must match the
-  labels on the dev board's own pins.
+  The `3V3` mark at the near end of the J1 row and the `5V G` mark beside
+  its last two pins must match the labels on the dev board's own pins.
+- J4 has no printed outline: the names of its six pins stand upright beside
+  them (`G V MI MO CK CS`, `G` at the square pad).
 
 Before plugging it into a C64, with the dev board removed: check there is
 no short between finger 2/3 (+5V) and finger 1/22 (GND).
@@ -339,6 +344,12 @@ USB cable can stay connected while the C64 is on, and USB never powers the
 C64. The dev board's 3V3 pin powers U9, U10, U11, U20 and the button
 pull-ups.
 
+The 5 V runs on a backbone 1 mm wide: from fingers 2 and 3 up the left
+edge, round the mounting hole on the bottom side, along the left edge and
+the far end to D1 (`BACKBONE` in `netlist.py`). The chips hang on it with
+0.4 mm tracks. The four ground fingers each have a track as wide as the
+finger and two vias into the ground plane.
+
 The C64 supplies 450 mA at most to the expansion and user ports together.
 Two ATF22V10C-10PU alone can take 180 mA (320 mA worst case), which is why
 the low-power ATF22V10CQZ-20PU is the better choice for U21. With Wi-Fi in
@@ -421,8 +432,11 @@ maximum delays, C64 timings from `verify/facts_c64.md`. Not measured.
   your programmer handles the ATF22V10C without trouble is worth a test
   before soldering sockets.
 - **Dense and autorouted**: 0.15 mm tracks and 0.6 mm vias, finer than
-  rev C's, though well inside what JLCPCB makes as standard. Nobody has
-  reviewed it trace by trace.
+  rev C's, though well inside what JLCPCB makes as standard. The layout
+  was measured by script (`VERIFICATION.md`, "Review of the layout"), not
+  looked at track by track. Clock and strobe lines run up to a few
+  centimetres beside other signals: look at `STB_*` and `LE_D` with a
+  scope during bring-up.
 - **Chips back to back** on both sides: reworking one side heats the other.
 - **Dev board fit.** One row spacing only, 25.40 mm, taken from the
   seller's drawing of the ARCELI board and not yet measured on the board

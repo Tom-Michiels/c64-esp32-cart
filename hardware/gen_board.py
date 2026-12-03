@@ -78,7 +78,7 @@ def write_footprints():
         line(-1.4, y0 - 1.4, -1.4, y0 + 1.4); line(54.74, y0 - 1.4, 54.74, y0 + 1.4)
     x0, x1 = -end, 53.34 + end                          # the two ends of the dev board's own PCB
     ym, yp = -row / 2 - wid / 2, -row / 2 + wid / 2
-    line(x0, -1.9, x0, -row + 1.9); line(x1, -1.9, x1, -row + 1.9)
+    line(x0, -1.9, x0, -row + 1.9)                      # the far end is where RN1's outline starts
     for a, b, c, d in ((x0, ym, x1, ym), (x1, ym, x1, yp), (x1, yp, x0, yp), (x0, yp, x0, ym),      # PCB outline
                        (x0, -row / 2 - 9.0, x0 - ant, -row / 2 - 9.0), (x0 - ant, -row / 2 - 9.0, x0 - ant, -row / 2 + 9.0),
                        (x0 - ant, -row / 2 + 9.0, x0, -row / 2 + 9.0)):                             # module overhang (18 mm wide)
@@ -91,7 +91,7 @@ def write_footprints():
                 '  (fp_text value "%s" (at 26.67 -8) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))\n' % name +
                 '  (fp_text user "< antenna   ESP32-S3-DevKitC-1 goes here   USB >" (at 26.67 -11.5) (layer "F.SilkS") (effects (font (size 0.85 0.85) (thickness 0.13))))\n'
                 '  (fp_text user "3V3" (at -2.6 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
-                '  (fp_text user "5V G" (at 56.4 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
+                '  (fp_text user "5V G" (at 52.07 -2.7) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
                 '  (fp_text user "rows 25.4 mm apart" (at 26.67 -20.2) (layer "F.SilkS") (effects (font (size 0.85 0.85) (thickness 0.13))))\n'
                 + "\n".join(silk) + "\n" + "\n".join(pads) + "\n)\n")
 
@@ -103,7 +103,7 @@ def text(board, s, x, y, size=1.0, layer=pcbnew.F_SilkS, rot=0):
     t.SetPosition(P(x, y))
     t.SetLayer(layer)
     t.SetTextSize(VECTOR2I(FromMM(size), FromMM(size)))
-    t.SetTextThickness(FromMM(size * 0.15))
+    t.SetTextThickness(FromMM(max(size * 0.15, 0.15)))      # JLCPCB prints lines from 0.15 mm
     if rot:
         t.SetTextAngleDegrees(rot)
     if layer == pcbnew.B_SilkS:
@@ -132,7 +132,7 @@ def label(fp, p):
         txt.SetPosition(P(x + dx, y + dy))
         txt.SetTextAngleDegrees(angle)
         txt.SetTextSize(VECTOR2I(FromMM(size), FromMM(size)))
-        txt.SetTextThickness(FromMM(size * 0.15))
+        txt.SetTextThickness(FromMM(max(size * 0.15, 0.15)))
         txt.SetMirrored(back)
 
     if name in ("U24", "Q1") or p["value"] in ("1k", "100p", "10k") or name in ("R14", "R15", "R16"):
@@ -143,7 +143,7 @@ def label(fp, p):
     elif name.startswith("U"):                  # chip: name and type inside the body outline
         big = p["fp"] != N.SO14
         upright = p["rot"] % 180 == 0           # long axis runs up the board
-        off, size = (1.2, 1.0) if big else (0.8, 0.75)
+        off, size = (1.2, 1.0) if big else (0.8, 0.8)
         if upright:
             sign = 1 if back else -1
             put(ref, sign * off, 0, size, 90)
@@ -153,25 +153,24 @@ def label(fp, p):
             put(val, 0, -off, size)
     elif name in ("A1", "J4", "J5", "JP1", "CN1") or p["value"] in ("100n", "220R"):
         ref.SetVisible(False)                   # labelled as a group instead
-    elif name == "RN3":                         # upright along the board edge
-        put(ref, -1.65, 5.0, 0.6, 90)
-        put(val, -1.65, 13.5, 0.6, 90)
-    elif name.startswith("RN"):                 # lying across the far end: RN1 labelled below, RN2 above
-        dy = -1.35 if name == "RN1" else 1.5
-        put(ref, 5.0, dy, 0.65)
-        put(val, 14.0, dy, 0.65)
+    elif name == "RN3":                         # upright along the board edge: named below its first pin
+        put(ref, -0.5, -2.42, 0.8)
+    elif name == "RN1":                         # lying across the far end: named beyond its last pin
+        put(ref, 23.6, 0, 0.8)
+    elif name == "RN2":                         # ... and this one before its first pin
+        put(ref, -2.5, 0, 0.8, 90)
     elif name.startswith("SW"):
         put(ref, 0, 4.1, 0.8)
     elif name in ("C11", "R9", "R13"):
         put(ref, 0, 1.9, 0.8)
     elif name == "C12":
-        put(ref, 2.0, 0, 0.7, 90)
+        put(ref, 2.0, 0, 0.8, 90)
     elif name == "R12":
         put(ref, 0, -1.9, 0.8)
     elif name in ("R11", "C14"):
-        put(ref, -1.9, 0, 0.7, 90)
+        put(ref, -1.9, 0, 0.8, 90)
     elif name == "D3":
-        put(ref, 3.6, 0, 0.7)
+        put(ref, 3.6, 0, 0.8)
     elif name in ("C13", "D2"):                 # D2 is labelled "PWR"
         ref.SetVisible(False)
     elif name == "D1":
@@ -290,17 +289,30 @@ def prewire(board, netinfo):
         t.SetLocked(True)
         board.Add(t)
 
-    def via(px, py):
+    def via(px, py, net=gnd):
         v = pcbnew.PCB_VIA(board)
         v.SetViaType(pcbnew.VIATYPE_THROUGH)
         v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
         v.SetPosition(VECTOR2I(FromMM(px), FromMM(py)))
         v.SetWidth(pcbnew.F_Cu, FromMM(0.8))
         v.SetDrill(FromMM(0.4))
-        v.SetNet(gnd)
+        v.SetNet(net)
         v.SetLocked(True)
         board.Add(v)
-        vias.append((px, py))
+        if net is gnd:
+            vias.append((px, py))
+        else:                                   # an obstacle for the ground vias
+            pads.append(dict(x=px, y=py, hx=0.4, hy=0.4, net=net.GetNetname(), pad=None, fp=None,
+                             layers={pcbnew.F_Cu, pcbnew.B_Cu}))
+
+    def obstacle(layer, x1, y1, x2, y2, width, net):
+        n = max(2, int(math.hypot(x2 - x1, y2 - y1) / 0.3))
+        for i in range(n + 1):
+            pads.append(dict(x=x1 + (x2 - x1) * i / n, y=y1 + (y2 - y1) * i / n, hx=width / 2, hy=width / 2,
+                             net=net.GetNetname(), pad=None, fp=None, layers={layer}))
+
+    def sheet(xb, yb):                          # board coordinates -> sheet millimetres
+        return X0 + xb, Y0 + H - yb
 
     def path_clear(x1, y1, x2, y2, own, layer):
         n = max(2, int(math.hypot(x2 - x1, y2 - y1) / 0.15))
@@ -352,13 +364,94 @@ def prewire(board, netinfo):
         for i in range(n + 1):
             pads.append(dict(x=mm(a.x) + mm(b.x - a.x) * i / n, y=mm(a.y) + mm(b.y - a.y) * i / n,
                              hx=0.125, hy=0.125, net=q1.GetNetname(), pad=None, fp=by_ref[r1], layers={pcbnew.F_Cu}))
-    # --- ground fingers
-    for p in pads:
+    # --- the 5 V backbone (netlist.BACKBONE)
+    bnet = netinfo[N.BACKBONE_NET]
+
+    def snapped(layer, xb, yb):                 # onto the centre of a pad of the same net, if one is that close
+        px, py = sheet(xb, yb)
+        for q in pads:
+            if (q["pad"] is not None and q["net"] == N.BACKBONE_NET and layer in q["layers"]
+                    and math.hypot(q["x"] - px, q["y"] - py) < 0.3):
+                return q["x"], q["y"]
+        return px, py
+
+    for side, width, pts in N.BACKBONE:
+        layer = pcbnew.F_Cu if side == "F" else pcbnew.B_Cu
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            (x1, y1), (x2, y2) = snapped(layer, xa, ya), snapped(layer, xb, yb)
+            track(layer, x1, y1, x2, y2, bnet, width)
+            obstacle(layer, x1, y1, x2, y2, width, bnet)
+    for xb, yb in N.BACKBONE_VIAS:
+        via(*sheet(xb, yb), net=bnet)
+    # --- capacitors on the other side of the board from their chip, under its supply pin:
+    #     a via beside the pin joins the two. Left to itself the autorouter reaches such a
+    #     capacitor from wherever the supply happens to pass, up to 30 mm of track away.
+    def free(px, py, r, net, layers, own):
+        for q in pads:
+            if any(q is o for o in own) or not (layers & q["layers"]):
+                continue
+            if gap(px, py, r, q) < (0.1 if q["net"] == net else 0.2):
+                return False
+        return True
+
+    def run_free(x1, y1, x2, y2, net, layer, own):
+        n = max(2, int(math.hypot(x2 - x1, y2 - y1) / 0.1))
+        return all(free(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, 0.2, net, {layer}, own) for i in range(n + 1))
+
+    both = {pcbnew.F_Cu, pcbnew.B_Cu}
+    for part in N.PARTS:
+        if "decouples" not in part:
+            continue
+        rail = part["pins"]["1"]
+        cap = next(q for q in pads if q["pad"] is not None and q["fp"].GetReference() == part["ref"] and q["net"] == rail)
+        chips = [q for q in pads if q["pad"] is not None and q["fp"].GetReference() == part["decouples"] and q["net"] == rail
+                 and q["pad"].GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+        if not chips or chips[0]["layers"] == cap["layers"]:
+            continue                            # same side, or a socket pin that reaches both sides
+        chip = min(chips, key=lambda q: math.hypot(q["x"] - cap["x"], q["y"] - cap["y"]))
+        if any(q["pad"] is None and q["net"] == rail and gap(cap["x"], cap["y"], 0.0, q) <= 0 for q in pads):
+            continue                            # the backbone already runs into this capacitor's pad
+        cl, kl = next(iter(chip["layers"])), next(iter(cap["layers"]))
+        fc = chip["fp"].GetPosition()
+        along_x = chip["hx"] >= chip["hy"]
+        u = (1.0 if mm(fc.x) >= chip["x"] else -1.0) if along_x else (1.0 if mm(fc.y) >= chip["y"] else -1.0)
+        reach = chip["hx"] if along_x else chip["hy"]
+        done = False
+        for d_in in (0.25, 0.6, 1.0, 1.5, 2.1):
+            for off in (0.0, 0.65, -0.65, 1.0, -1.0, 1.27, -1.27, 1.9, -1.9):
+                a, b = u * (reach + 0.4 + d_in), off
+                k = u * (reach + 0.3)
+                vx, vy = (chip["x"] + a, chip["y"] + b) if along_x else (chip["x"] + b, chip["y"] + a)
+                kx, ky = (chip["x"] + k, chip["y"]) if along_x else (chip["x"], chip["y"] + k)
+                own = (chip, cap)
+                if not on_board(vx, vy) or not free(vx, vy, 0.4, rail, both, ()):
+                    continue                    # the via may not sit in a pad either, not even its own two
+                if not (run_free(chip["x"], chip["y"], kx, ky, rail, cl, own) and run_free(kx, ky, vx, vy, rail, cl, own)
+                        and run_free(cap["x"], cap["y"], vx, vy, rail, kl, own)):
+                    continue
+                net = netinfo[rail]
+                via(vx, vy, net=net)
+                for layer, pts in ((cl, [(chip["x"], chip["y"]), (kx, ky), (vx, vy)]), (kl, [(cap["x"], cap["y"]), (vx, vy)])):
+                    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                        track(layer, x1, y1, x2, y2, net)
+                        obstacle(layer, x1, y1, x2, y2, 0.4, net)
+                links += 1
+                done = True
+                break
+            if done:
+                break
+        if not done:
+            print("no room for a via between %s and the supply pin of %s" % (part["ref"], part["decouples"]))
+    # --- ground fingers: a track as wide as the finger, and two vias into the plane just
+    #     above the finger area (a finger on top and the one under it share them)
+    for p in list(pads):
         if p["pad"] is not None and p["fp"].GetReference() == "CN1" and p["net"] == "GND":
-            vx, vy = p["x"], Y0 + H - 10.4
-            if not any(abs(vx - a) < 0.1 and abs(vy - b) < 0.1 for a, b in vias):
-                via(vx, vy)
-            track(pad_layer(p), p["x"], p["y"], vx, vy, gnd)
+            vy = Y0 + H - 9.7
+            for vx in (p["x"] - 0.5, p["x"] + 0.5):
+                if not any(abs(vx - a) < 0.1 and abs(vy - b) < 0.1 for a, b in vias):
+                    via(vx, vy)
+            track(pad_layer(p), p["x"], p["y"], p["x"], vy, gnd, 1.4)
+            obstacle(pad_layer(p), p["x"], p["y"], p["x"], vy, 1.4, gnd)
 
     # --- surface-mount ground pads
     failed = []
@@ -454,6 +547,10 @@ def build():
         fp.SetFPID(pcbnew.LIB_ID(lib, name))
         put_footprint(board, fp, p["pos"], p["rot"], p["side"])
         label(fp, p)
+        if p["ref"] == "J4":
+            for g in list(fp.GraphicalItems()):
+                if g.GetLayer() == pcbnew.F_SilkS:
+                    fp.Remove(g)
         seen = set()
         for pad in fp.Pads():
             num = pad.GetNumber()
@@ -505,18 +602,21 @@ def build():
     F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
     text(board, "C64 ESP32 CART rev %s" % N.REV, 44.3, 28.6, 0.8)
     text(board, "this side up - into the C64", 31.0, 9.4, 0.9)
-    text(board, "small caps by the chips: 100n", 17.0, 83.3, 0.65)
+    # No text under 0.8 mm: smaller ones print blurred. The SD pin names stand upright
+    # between the sockets of U21/U22 and the header's pads; the header's own outline
+    # is left off the silkscreen to make room for them.
+    text(board, "small caps by the chips: 100n", 17.0, 83.3, 0.8)
     for i, s in enumerate(("G", "V", "MI", "MO", "CK", "CS")):      # SD header, pin by pin
-        text(board, s, 55.1, 69.3 - 2.54 * i, 0.55)
-    text(board, "SD", 55.1, 70.75, 0.6)
-    text(board, "PWR", 56.6, 84.8, 0.7)
-    text(board, "DEBUG", 37.5, 94.7, 0.7)
-    text(board, "R1-R8 R14-R16: 220R", 17.0, 86.0, 0.6)
-    text(board, "U21 U22: pin 1 this end", 48.6, 94.6, 0.55)
-    text(board, "%s rev %s - untested prototype" % (N.NAME, N.REV), 38.6, 60.5, 0.8, B, 90)
-    text(board, "R17-R21 1k, C24 100p", 55.1, 48.0, 0.6, B, 90)
-    text(board, "R22-R26 10k", 55.1, 72.5, 0.6, B, 90)
-    text(board, "small caps by the chips: 100n", 21.5, 57.25, 0.65, B)
+        text(board, s, 55.47, 69.3 - 2.54 * i, 0.8, F, 90)
+    text(board, "PWR", 56.6, 84.8, 0.8)
+    text(board, "DEBUG", 37.5, 94.9, 0.8)
+    text(board, "R1-R8 R14-R16: 220R", 17.0, 86.0, 0.8)
+    text(board, "RN1 RN2 RN3: 10k x8", 17.0, 88.6, 0.8)
+    text(board, "U21 U22: pin 1 here", 48.9, 94.9, 0.8)
+    text(board, "%s rev %s - untested prototype" % (N.NAME, N.REV), 38.85, 60.5, 0.8, B, 90)
+    text(board, "R17-R21 1k, C24 100p", 55.28, 48.0, 0.8, B, 90)
+    text(board, "R22-R26 10k", 55.28, 73.5, 0.8, B, 90)
+    text(board, "small caps: 100n", 21.0, 57.25, 0.8, B)
 
     # Ground plane on the first inner layer. It stops short of the fingers:
     # the bevel on that edge cuts into the inner layers.
@@ -595,7 +695,7 @@ def build():
                       "min_hole_clearance": 0.25, "min_silk_clearance": 0.0,
                       "min_text_height": 0.6, "min_text_thickness": 0.08,
                       "min_resolved_spokes": 1},
-            "track_widths": [0.0, 0.15, 0.4],
+            "track_widths": [0.0, 0.15, 0.4, 1.0],
             "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": 0.6, "drill": 0.3}],
             "rule_severities": {"lib_footprint_issues": "ignore", "lib_footprint_mismatch": "ignore",
                                 "silk_overlap": "ignore", "silk_over_copper": "ignore",

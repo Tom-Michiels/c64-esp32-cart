@@ -25,7 +25,7 @@ simulation of the board's own netlist, or read from a datasheet.
 | Timing bench | 32 runs (all-maximum, all-minimum, 30 random-delay) with the chip speeds of the parts list, and 10 more with two 10 ns logic chips: 0 violations. Every write to C64 RAM, to both ROM memories and to the I/O RAM correct; every read correct with the video chip stopping the CPU at random (404 times); every trap capture correct including indexed-store and `INC`-type sequences, with the C64's false I/O select modelled; no CPU write lost (`verify/revD_timing_result.txt`). The same bench reports wrong reads in every run when given the equations from before the logic review |
 | Programming files | `gal/U21.jed` and `gal/U22.jed`, assembled with galette 0.3.0 from the equations as changed after the logic review. Read back fuse by fuse and compared with `gal.py` for all 65,536 combinations of the 16 signals each chip uses: no difference. Of 60 single-fuse faults injected per file, 59 and 54 are noticed; the others change nothing in the logic (in U22 they fall in the two terms that only keep the trap latch steady at the clock edge) (`python3 verify/jed_check.py`) |
 | Speed | Measured on a real ESP32-S3 dev board (nothing attached): the driver needs 450 ns per byte written and 795 ns per byte read; one C64 cycle is 1,015 ns. With that timing in the simulation: 1.07 C64 cycles per byte written, 2.16 per byte read (`../firmware/esp32/bench_result.txt`) |
-| Board | Routed on four layers: design rule check 0 violations, 0 unconnected. Board audit: 600 pads carry the nets of the netlist, 0 problems (details below the next table) |
+| Board | Routed on four layers: design rule check 0 violations, 0 unconnected. Board audit: 600 pads carry the nets of the netlist, 0 problems (details below the next table). The layout was reviewed by measurement and changed on 3 December 2026 (see "Review of the layout") |
 
 What changed, finding by finding:
 
@@ -70,7 +70,8 @@ free.
   connector, sockets and dev-board rows oriented as for rev C; memory
   footprints fit the package drawings; farthest capacitor 5.1 mm from its
   supply pin. Four capacitors (C9, C10, C16, C17) sit on the bottom,
-  directly under the supply pin of their chip on top.
+  under the supply pin of their chip on top, joined to it by a via beside
+  the pin (since 3 December 2026; see "Review of the layout").
 - The circuit that was simulated and the circuit on the board differ in
   one detail: which resistor of the network RN3 pulls up which line. All
   eight resistors are alike, so no simulation was repeated for it.
@@ -133,6 +134,66 @@ before. The pin order in the seller's pin-out picture matches
 `CONNECTIONS.md`. The spacing has not been measured on the board itself.
 Routed again after both changes: design rule check 0 violations, 0
 unconnected; board audit, pin audit and rule check pass.
+
+## Review of the layout
+
+On 3 December 2026 the routed board was reviewed by measurement: a script
+read every track, via, pad and copper zone out of the board file and
+measured supply paths, ground connections, the ground plane, how far lines
+run beside each other, distances to holes and edges, and soldering gaps.
+The design rule check was repeated with the copper zones filled afresh and
+with the silkscreen checks switched on, and the Gerber files in the order
+folder were compared with a fresh export.
+
+Nothing was found that makes the board unusable. What was found, and what
+was done about it:
+
+| Finding | Done |
+|---|---|
+| The autorouter had strung all 5 V pins on one 0.4 mm track: 153 mm and 0.23 ohm from the fingers to D1, which feeds the dev board, and 240 mm and 0.37 ohm to the farthest memory. A Wi-Fi burst of 0.5 A dropped about 0.12 V on it, on top of the diode's drop, and every chip saw that dip | A 5 V backbone 1 mm wide, laid by the script before the autorouter starts (`BACKBONE` in `netlist.py`): from fingers 2 and 3 up the left edge, round the mounting hole on the bottom side, along the left edge and the far end into D1's pad. Now 0.07 ohm to D1; no chip is more than 0.21 ohm from the fingers |
+| C16 sits right under the supply pin of U12 on the other side, but the copper between them went round by U22: 23 mm. The board audit measured straight-line distance and called it "directly under the pin" | The script now puts a via beside the supply pin for every capacitor that sits on the other side from its chip (C9, C10, C16, C17). The audit measures the copper path as well and fails above 12 mm: longest now 5.6 mm (C16). It earned its keep at once: the first re-route had the same fault at C9, 31 mm |
+| Each ground finger and each 5 V finger left the finger area on one 0.4 mm track, the ground fingers with one via into the plane | Tracks 1.4 mm wide, nearly the width of a finger, and two vias for each pair of ground fingers |
+| 29 silkscreen texts were under 0.8 mm high (the smallest 0.55 mm, with lines of 0.08 mm), and 32 silkscreen items lay on top of each other | No text under 0.8 mm, all lines 0.15 mm. The resistor networks are named beside them and their value is in one group label; the SD header's outline is left off to make room for its pin names. Left: the six SD pin names stand within 0.1 mm of the socket outlines, and JP1's outline is 0.4 mm from the board edge |
+| 55 of the 83 parts have no printed name | `out/placement.pdf`: both sides, every part with its name, values by colour |
+| The two large memories have no 3D model in KiCad, so the case's fit check ran without them | Added to the fit check as blocks 3.0 mm high (the package's maximum): no overlap, 0.4 mm of air |
+
+To make room, U11 moved 0.6 mm to the right and RN1 and RN2 0.3 mm towards
+the far end. No connection changed, so the logic and timing simulations
+are the same circuit as before and were not repeated. The step that reads
+the autorouter's result now also removes tracks the router laid on top of
+pre-laid ones and cuts a track where another ends on it, so that every
+junction is a proper one.
+
+After the changes: design rule check 0 violations, 0 unconnected, also with
+freshly filled zones and every track error listed; board audit 600 pads, 0
+problems; pin audit 0 mismatches; rule check as before; the case's fit
+check 0 overlaps.
+
+Found in order: the ground plane is one piece and its longest gap is
+7 mm; every surface-mount ground pad reaches a via into the plane within
+2.8 mm; no inner copper under the fingers; no via in a pad; nothing within
+3.5 mm of a mounting-hole centre; one place where a through-hole pin is
+closer than 0.5 mm to a surface-mount pad of another part (U21's socket
+beside U24, 0.47 mm); the Gerber files in the order folder are the ones
+this board exports.
+
+Measured and left as it is, because only a scope on a built board can
+judge it:
+
+- **Lines side by side.** Clock and strobe lines run up to 27 mm beside
+  one other signal at 0.2 mm or less (`STB_CFG` beside `MD4`; `STB_HI`
+  beside `MD1` 20 mm; `PHI2` beside `A6` 23 mm), and `RW` runs 43 mm
+  beside `/IO1`. Two thirds of all track is on the two layers that lie
+  more than 1 mm from the ground plane, where lines couple more strongly.
+  My estimate is a disturbance of 0.1 to 0.3 V against a threshold of
+  0.8 V. Nowhere does a line on the inner signal layer run on top of one
+  on the bottom for more than 7 mm.
+- **Load on the C64's bus.** Each data line is 97 to 133 mm of track with
+  five chip pins on it, the address lines A0 to A12 61 to 128 mm with
+  three to five, `PHI2` 177 mm with three and the debug header.
+
+Not done: looking at the tracks one by one, and anything that needs the
+real board.
 
 ## Independent review of the logic
 

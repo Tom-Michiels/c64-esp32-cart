@@ -118,7 +118,8 @@ does not need them.
 
 `./build.sh` rebuilds the parts and puts shells, caps, a block model of the
 dev board with two USB plugs, and KiCad's 3D model of the cartridge board
-together. SolidCraft's interference check then finds **no overlap** between
+together. The two large memory chips under the board are added as blocks,
+3.0 mm high, because KiCad has no 3D model for their package. SolidCraft's interference check then finds **no overlap** between
 the case parts and anything else. Closer than 0.3 mm are only the pairs that
 are meant to be: the two shells where they meet, and each key 0.1 mm under
 its guide.
